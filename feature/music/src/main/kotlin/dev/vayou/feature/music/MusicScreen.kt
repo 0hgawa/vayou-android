@@ -67,12 +67,12 @@ import dev.vayou.core.ui.designsystem.components.VayouNameDialog
 import dev.vayou.core.ui.designsystem.components.VayouPickItem
 import dev.vayou.core.ui.designsystem.components.VayouPickItemsSheet
 import dev.vayou.core.ui.designsystem.components.VayouPickPlaylistSheet
-import dev.vayou.core.ui.designsystem.components.VayouPillRow
 import dev.vayou.core.ui.designsystem.components.VayouScaffold
 import dev.vayou.core.ui.designsystem.components.VayouSearchField
 import dev.vayou.core.ui.designsystem.components.VayouSelectionTopBar
 import dev.vayou.core.ui.designsystem.components.VayouSortOption
 import dev.vayou.core.ui.designsystem.components.VayouSortSheet
+import dev.vayou.core.ui.designsystem.components.VayouTabRow
 import dev.vayou.core.ui.designsystem.components.VayouTopAppBar
 import dev.vayou.core.ui.designsystem.components.VayouWaiting
 import kotlinx.coroutines.launch
@@ -462,7 +462,7 @@ fun MusicScreen(onPlaySong: (Song, List<Song>) -> Unit, viewModel: MusicViewMode
             // Hidden once a group is open: that list is the group's, and the pills would offer to
             // switch out from under it.
             if (openGroup == null) {
-                VayouPillRow(
+                VayouTabRow(
                     labels = MusicTab.entries.map { stringResource(it.label) },
                     // The page the swipe is closest to, so the pill travels with the finger.
                     selectedIndex = pager.currentPage,

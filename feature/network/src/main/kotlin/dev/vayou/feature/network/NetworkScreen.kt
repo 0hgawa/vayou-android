@@ -36,9 +36,9 @@ import dev.vayou.core.smb.mergeNetworkServers
 import dev.vayou.core.ui.designsystem.VayouIcons
 import dev.vayou.core.ui.designsystem.components.VayouBackButton
 import dev.vayou.core.ui.designsystem.components.VayouIconButton
-import dev.vayou.core.ui.designsystem.components.VayouPillRow
 import dev.vayou.core.ui.designsystem.components.VayouSearchField
 import dev.vayou.core.ui.designsystem.components.VayouSelectionTopBar
+import dev.vayou.core.ui.designsystem.components.VayouTabRow
 import dev.vayou.core.ui.designsystem.components.VayouTopAppBar
 import dev.vayou.core.ui.designsystem.components.VayouWaiting
 import dev.vayou.core.ui.theme.VayouTheme
@@ -287,7 +287,7 @@ fun NetworkScreen(
         }
 
         if (uiState.screen == NetworkScreen.ServerList) {
-            VayouPillRow(
+            VayouTabRow(
                 labels = listOf(stringResource(R.string.servers), stringResource(R.string.streams)),
                 // The page the swipe is closest to, so the pill travels with the finger.
                 selectedIndex = pager.currentPage,

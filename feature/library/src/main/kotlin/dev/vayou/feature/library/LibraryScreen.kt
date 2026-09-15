@@ -54,11 +54,11 @@ import dev.vayou.core.ui.designsystem.components.VayouNameDialog
 import dev.vayou.core.ui.designsystem.components.VayouPickItem
 import dev.vayou.core.ui.designsystem.components.VayouPickItemsSheet
 import dev.vayou.core.ui.designsystem.components.VayouPickPlaylistSheet
-import dev.vayou.core.ui.designsystem.components.VayouPillRow
 import dev.vayou.core.ui.designsystem.components.VayouScaffold
 import dev.vayou.core.ui.designsystem.components.VayouSelectionTopBar
 import dev.vayou.core.ui.designsystem.components.VayouSortOption
 import dev.vayou.core.ui.designsystem.components.VayouSortSheet
+import dev.vayou.core.ui.designsystem.components.VayouTabRow
 import dev.vayou.core.ui.designsystem.components.VayouTopAppBar
 import dev.vayou.feature.player.CastButton
 
@@ -331,7 +331,7 @@ private fun LibraryContent(
                 // Hidden once a list is open: that screen belongs to the list, and the pills would
                 // offer to switch out from under it.
                 if (openPlaylistId == null && openFolderPath == null) {
-                    VayouPillRow(
+                    VayouTabRow(
                         labels = MediaViewMode.entries.map { stringResource(it.label) },
                         selectedIndex = uiState.viewMode.ordinal,
                         onSelect = { onSelectViewMode(MediaViewMode.entries[it]) },
