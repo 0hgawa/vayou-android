@@ -6,7 +6,6 @@ import androidx.annotation.ChecksSdkIntAtLeast
 import androidx.annotation.RequiresApi
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
-import androidx.compose.ui.graphics.lerp
 
 @ChecksSdkIntAtLeast(api = Build.VERSION_CODES.S)
 fun supportsDynamicColors(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
@@ -43,11 +42,9 @@ fun vayouDynamicColors(context: Context, isDark: Boolean, highContrast: Boolean 
         // primaryFixedDim holds one value across the light and the dark scheme, which is the whole
         // requirement: the things that take it should stay the colour they are.
         accentFixed = scheme.primaryFixedDim,
-        // Stepped off the front rather than picked from the palette. Every role deep enough to read
-        // as the tab is far deeper than the front -- primary is forty tones below primaryFixedDim in
-        // a light scheme, which came out as a near-brown flap on a pale folder. Both ends of this
-        // are fixed tones of one hue, so the step is in depth and never in colour.
-        folderTabColor = lerp(scheme.primaryFixedDim, scheme.onPrimaryFixedVariant, FolderTabStep),
+        // Material's own pair: primaryFixed is the lighter of the two fixed tones, which is the
+        // step this drawing wants and one nobody has to choose.
+        folderFrontColor = scheme.primaryFixed,
         onAccent = scheme.onPrimary,
         accentContainer = scheme.primaryContainer,
         onAccentContainer = scheme.onPrimaryContainer,
@@ -74,7 +71,3 @@ fun vayouDynamicColors(context: Context, isDark: Boolean, highContrast: Boolean 
         onDisabled = scheme.outline,
     )
 }
-
-/** How far the folder's tab sits below its front. Enough to part the panels, little enough that
- *  they stay one object at the size a row draws them. */
-private const val FolderTabStep = 0.25f

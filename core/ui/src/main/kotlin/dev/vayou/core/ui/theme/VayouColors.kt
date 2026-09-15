@@ -53,8 +53,14 @@ data class VayouColors(
      * has nothing to do with which theme the app is in. Both keep one colour on white and on black.
      */
     val accentFixed: Color,
-    /** The folder's deeper second panel. A step in hue, not in lightness, so a tint cannot reach it. */
-    val folderTabColor: Color,
+    /**
+     * The folder’s front, the panel that leans away from it.
+     *
+     * Lighter than the folder behind it and warmer, which is what an open folder looks like: the
+     * front catches the light the inside does not. A step in lightness, so it is a face of the same
+     * card rather than a second colour.
+     */
+    val folderFrontColor: Color,
 
     val onAccent: Color,
     val accentContainer: Color,
@@ -110,7 +116,7 @@ data class VayouColors(
 fun VayouColors.withAccentFrom(source: VayouColors) = copy(
     accent = source.accent,
     accentFixed = source.accentFixed,
-    folderTabColor = source.folderTabColor,
+    folderFrontColor = source.folderFrontColor,
     onAccent = source.onAccent,
     accentContainer = source.accentContainer,
     onAccentContainer = source.onAccentContainer,
@@ -125,8 +131,8 @@ fun VayouColors.withAccentFrom(source: VayouColors) = copy(
  */
 private val AccentFixed = Color(0xFFFFB300)
 
-/** The same amber two steps down Material's ramp, 600 to 800. */
-private val FolderTab = Color(0xFFFF8F00)
+/** The front of the folder, a few steps lighter and softer than the amber behind it. */
+private val FolderFront = Color(0xFFF6C65B)
 
 val VayouLightColors = VayouColors(
     // The brand amber itself, the same value the dark theme takes.
@@ -138,7 +144,7 @@ val VayouLightColors = VayouColors(
     // which is 9.70:1 and is what the folder has always been.
     accent = AccentFixed,
     accentFixed = AccentFixed,
-    folderTabColor = FolderTab,
+    folderFrontColor = FolderFront,
     // Dark on the amber, as in the dark theme: the accent is a light colour at both ends now, so
     // what sits on it is the same at both ends too.
     onAccent = Color(0xFF1A1A1A),
@@ -173,7 +179,7 @@ val VayouDarkColors = VayouColors(
     // colour it carries dark content at 9.70:1. The light theme is the one that needs the step.
     accent = AccentFixed,
     accentFixed = AccentFixed,
-    folderTabColor = FolderTab,
+    folderFrontColor = FolderFront,
     onAccent = Color(0xFF1A1A1A),
     accentContainer = Color(0xFF4A3A0F),
     onAccentContainer = Color(0xFFFFE0A3),

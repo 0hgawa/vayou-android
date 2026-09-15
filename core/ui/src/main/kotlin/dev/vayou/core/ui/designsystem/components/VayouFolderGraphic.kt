@@ -22,13 +22,15 @@ import dev.vayou.core.ui.theme.VayouTheme
 /**
  * A folder, sized by [width]; the height follows the folder's own proportions.
  *
- * One outline in two colours, rather than two shapes stacked. The front covers the whole silhouette
- * but the tab, so nothing sticks out past anything and there is no seam to align — earlier passes
- * that drew two independent panels spent themselves on exactly that.
+ * An open folder: the panel behind, a sheet of paper in it, and the front leaning away. The front
+ * is wider at the foot than at the mouth, which is what says it is open rather than a flat card.
  *
- * [folderColor] is the front, the panel that fills the shape and the one a reader would name if
- * asked the folder's colour. The tab comes from the theme beside it rather than from it: the step
- * between them is a shift in hue, and no tint of one colour arrives at another hue.
+ * [folderColor] is the folder behind, and the front is a lighter face of the same card. What shows
+ * between them is that panel on its own, which is what says the folder is open.
+ *
+ * No sheet of paper in the gap. At the size a row draws this it came out a hairline, and a white
+ * line between two amber panels does not say "there is paper in here" — it says the two pieces have
+ * failed to meet. In a dark theme it was the brightest thing in the drawing as well.
  *
  * No symbol on it. What a folder holds is already said by the tab it was opened from and by the rows
  * underneath, and a glyph there only competed with them.
@@ -46,13 +48,13 @@ fun VayouFolderGraphic(modifier: Modifier = Modifier, folderColor: Color = Vayou
         Icon(
             imageVector = ImageVector.vectorResource(R.drawable.folder_thumb),
             contentDescription = null,
-            tint = VayouTheme.colors.folderTabColor,
+            tint = folderColor,
             modifier = Modifier.fillMaxWidth().aspectRatio(FolderAspectRatio),
         )
         Icon(
             imageVector = ImageVector.vectorResource(R.drawable.folder_thumb_front),
             contentDescription = null,
-            tint = folderColor,
+            tint = VayouTheme.colors.folderFrontColor,
             modifier = Modifier.fillMaxWidth().aspectRatio(FolderAspectRatio),
         )
     }
@@ -61,7 +63,7 @@ fun VayouFolderGraphic(modifier: Modifier = Modifier, folderColor: Color = Vayou
 /** The drawing's own bounds, not the square an icon usually ships in. The margin around the shape
  *  would otherwise be measured by the row as part of the folder, and turn into a gap the other
  *  libraries do not have. */
-private const val FolderAspectRatio = 20 / 17f
+private const val FolderAspectRatio = 367.602f / 279.825f
 
 /**
  * The folder drawing on the grey tile a leading square is.
