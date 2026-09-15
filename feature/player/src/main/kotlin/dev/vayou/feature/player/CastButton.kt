@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -23,6 +24,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.mediarouter.media.MediaRouteSelector
 import androidx.mediarouter.media.MediaRouter
 import com.google.android.gms.cast.CastMediaControlIntent
@@ -80,20 +84,45 @@ fun CastButton(modifier: Modifier = Modifier, onVideo: Boolean = false) {
     }
 }
 
-/** The television being played to, or null while everything is coming out of the phone. */
+/**
+ * The television being played to, or null while everything is coming out of the phone.
+ *
+ * Asked of the router every time rather than mirrored into a value of its own. A mirror is only
+ * ever as true as the last event that wrote it, and events are changes: a receiver already selected
+ * when this screen arrives announces nothing, because from the router's side nothing happened. The
+ * first read then stood for ever -- and it lands while the cast provider is still connecting, which
+ * is early enough to read "nothing is selected" on a phone that is casting.
+ *
+ * That silence was unrecoverable rather than merely wrong. Believing nothing was selected, the key
+ * opened the chooser; picking the receiver asked to select a route the router already had selected,
+ * which it discards without a word; and the next press did the same. [CastChooser] guards its half
+ * of that.
+ *
+ * The callbacks stay, as the signal to look again -- [state] is what makes a look happen.
+ */
 @Composable
 internal fun rememberSelectedRoute(): MediaRouter.RouteInfo? {
     val router = rememberMediaRouter() ?: return null
-    var selected by remember { mutableStateOf(router.selectedRoute.takeIf { it.isReceiver }) }
+    var state by remember { mutableIntStateOf(0) }
 
     DisposableEffect(router) {
         val callback = object : MediaRouter.Callback() {
             override fun onRouteSelected(router: MediaRouter, route: MediaRouter.RouteInfo, reason: Int) {
-                selected = route.takeIf { it.isReceiver }
+                state++
             }
 
             override fun onRouteUnselected(router: MediaRouter, route: MediaRouter.RouteInfo, reason: Int) {
-                selected = null
+                state++
+            }
+
+            // The provider answering, which is the event the first read was too early for: the
+            // receiver was selected all along and this is the moment it becomes visible.
+            override fun onRouteAdded(router: MediaRouter, route: MediaRouter.RouteInfo) {
+                state++
+            }
+
+            override fun onRouteChanged(router: MediaRouter, route: MediaRouter.RouteInfo) {
+                state++
             }
         }
         // Passive: this only wants to know what is already selected, and an active scan holds the
@@ -101,7 +130,19 @@ internal fun rememberSelectedRoute(): MediaRouter.RouteInfo? {
         router.addCallback(CastRoutes, callback)
         onDispose { router.removeCallback(callback) }
     }
-    return selected
+
+    // Read on every pass, and again whenever the screen comes back: another app can end a session
+    // while this one is away, and the router says so to nobody who was not listening at the time.
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(lifecycle) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_START) state++
+        }
+        lifecycle.addObserver(observer)
+        onDispose { lifecycle.removeObserver(observer) }
+    }
+
+    return remember(state) { router.selectedRoute.takeIf { it.isReceiver } }
 }
 
 /**
@@ -158,6 +199,12 @@ private fun CastChooser(onDismiss: () -> Unit) {
                 routes.distinctBy { it.name }.forEach { route ->
                     DeviceRow(name = route.name) {
                         onDismiss()
+                        // Asking for a route the router already has selected is discarded in
+                        // silence, and a press that does nothing has nothing to say about why. It
+                        // happens whenever this dialog is reached believing nothing is selected --
+                        // see [rememberSelectedRoute] -- and there the receiver is already ours to
+                        // play to, so the press has already got what it asked for.
+                        if (route.isSelected) return@DeviceRow
                         runCatching { router?.selectRoute(route) }
                     }
                 }
