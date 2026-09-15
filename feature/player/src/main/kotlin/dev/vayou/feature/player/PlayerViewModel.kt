@@ -247,6 +247,15 @@ class PlayerViewModel @Inject constructor(
                     // is in it is the only way anything downstream can tell which. The music bar
                     // over the library reads this to know it is not being asked to show a film.
                     .setMediaType(MediaMetadata.MEDIA_TYPE_VIDEO)
+                    // The file itself, which is a film's cover: there is no picture to fetch, and
+                    // the image loader already answers this address with a frame out of it -- the
+                    // same frame the library draws on the row. Without it the notification and the
+                    // lock screen had nothing to show and fell back to the launcher icon, which is
+                    // a grey square where every other player puts the scene.
+                    //
+                    // Never for a channel. A broadcast has no frame to pull without opening the
+                    // stream a second time, over the network, to draw a picture nobody asked for.
+                    .setArtworkUri(Uri.parse(uri).takeUnless { isLive })
                     .setDurationMs(durationMs)
                     .build(),
             )

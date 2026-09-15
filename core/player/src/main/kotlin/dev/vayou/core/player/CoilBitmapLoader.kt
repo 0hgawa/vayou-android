@@ -138,6 +138,10 @@ class CoilBitmapLoader(
     private suspend fun coilBitmapOf(uri: Uri): Bitmap {
         val request = ImageRequest.Builder(context)
             .data(uri)
+            // Bounded, at the size the lock screen draws. With no size asked for, a request decodes
+            // the source whole -- a frame of a 4K film, or a sleeve scanned three thousand pixels
+            // across, held in memory to be drawn at five hundred.
+            .size(MarkSize, MarkSize)
             .allowHardware(false)
             .build()
         val result = imageLoader.execute(request)
