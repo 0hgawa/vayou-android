@@ -2,6 +2,7 @@
 <resources>
     <string name="network">Сеть</string>
     <string name="servers">Серверы</string>
+    <string name="on_this_network">В этой сети</string>
     <string name="streams">Трансляции</string>
     <string name="search">Поиск</string>
     <string name="scan">Искать снова</string>

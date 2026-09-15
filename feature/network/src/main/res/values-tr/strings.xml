@@ -2,6 +2,7 @@
 <resources>
     <string name="network">Ağ</string>
     <string name="servers">Sunucular</string>
+    <string name="on_this_network">Bu ağda</string>
     <string name="streams">Yayınlar</string>
     <string name="search">Ara</string>
     <string name="scan">Yeniden ara</string>

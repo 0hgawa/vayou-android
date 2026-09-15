@@ -2,6 +2,7 @@
 <resources>
     <string name="network">Network</string>
     <string name="servers">Servers</string>
+    <string name="on_this_network">On this network</string>
     <string name="streams">Streams</string>
     <string name="search">Search</string>
     <string name="scan">Scan again</string>

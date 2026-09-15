@@ -2,6 +2,7 @@
 <resources>
     <string name="network">Réseau</string>
     <string name="servers">Serveurs</string>
+    <string name="on_this_network">Sur ce réseau</string>
     <string name="streams">Flux</string>
     <string name="search">Rechercher</string>
     <string name="scan">Chercher à nouveau</string>

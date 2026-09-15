@@ -2,6 +2,7 @@
 <resources>
     <string name="network">Jaringan</string>
     <string name="servers">Server</string>
+    <string name="on_this_network">Di jaringan ini</string>
     <string name="streams">Siaran</string>
     <string name="search">Cari</string>
     <string name="scan">Pindai lagi</string>

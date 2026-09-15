@@ -2,6 +2,7 @@
 <resources>
     <string name="network">الشبكة</string>
     <string name="servers">الخوادم</string>
+    <string name="on_this_network">على هذه الشبكة</string>
     <string name="streams">البث</string>
     <string name="search">بحث</string>
     <string name="scan">البحث مجددًا</string>

@@ -62,13 +62,14 @@ internal fun ServerList(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(MediaListLayoutDefaults.ItemSpacing),
     ) {
-        // Naming the list and offering the two things that can be done to it, in the corner every
-        // other section uses for exactly that. Looking again sits beside adding by hand because
-        // they answer the same question -- what is on this network -- one by searching and one by
-        // being told.
+        // Saying what is under it and offering the two things that can be done to it, in the corner
+        // every other section uses for exactly that. Not the tab's own word again: the tab already
+        // says Servers, and a heading that repeats it names nothing. Looking again sits beside adding
+        // by hand because they answer one question -- what is on this network -- one by searching and
+        // one by being told.
         item {
             VayouListHeader(
-                label = stringResource(R.string.servers),
+                label = stringResource(R.string.on_this_network),
                 trailing = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (isLoading) {
@@ -328,7 +329,7 @@ private fun InlineError(error: NetworkError) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = VayouTheme.spacing.lg, vertical = VayouTheme.spacing.sm),
+            .padding(horizontal = MediaListLayoutDefaults.ScreenMargin, vertical = VayouTheme.spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(VayouTheme.spacing.sm),
     ) {

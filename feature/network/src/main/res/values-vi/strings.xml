@@ -2,6 +2,7 @@
 <resources>
     <string name="network">Mạng</string>
     <string name="servers">Máy chủ</string>
+    <string name="on_this_network">Trên mạng này</string>
     <string name="streams">Luồng</string>
     <string name="search">Tìm</string>
     <string name="scan">Quét lại</string>

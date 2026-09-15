@@ -2,6 +2,7 @@
 <resources>
     <string name="network">नेटवर्क</string>
     <string name="servers">सर्वर</string>
+    <string name="on_this_network">इस नेटवर्क पर</string>
     <string name="streams">स्ट्रीम</string>
     <string name="search">खोजें</string>
     <string name="scan">फिर से खोजें</string>
