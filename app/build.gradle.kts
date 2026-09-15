@@ -15,11 +15,13 @@ android {
         // released, and neither discarding a draft nor withdrawing one from review hands it back.
         // 62 is the first that got out.
         versionCode = 63
-        // 0.2.1, because 0.2.0 is now on phones. It went out through the store on 30/08 and was
-        // installed the same evening, which is what the note here used to be waiting for: while it
-        // existed only inside a review, moving past it would have marked a correction over
-        // something nobody had. It is no longer that, so what follows it is a correction.
-        versionName = "0.2.1"
+        // 0.3.0 rather than the 0.2.1 that was waiting here. That number was set aside for a
+        // correction over 0.2.0 -- which went out through the store on 30/08 and is what is on
+        // phones -- and no bundle was ever uploaded carrying it, so it is free to move. What
+        // followed is not a correction: the folder, the tabs, the margin every screen measures
+        // from and the cast key are all drawn differently, and a phone that updates gets an app
+        // it has to look at twice.
+        versionName = "0.3.0"
     }
 
     buildTypes {
