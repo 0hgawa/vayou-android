@@ -108,6 +108,18 @@ data class SleepTimer(val minutes: Int, val deadlineMs: Long) {
     val isArmed: Boolean get() = minutes != PlaybackCommands.Off
 }
 
+/**
+ * Ends what is playing and lets the service go.
+ *
+ * The command rather than stopping and emptying the player from here: the notification's own way
+ * out already asks for exactly this, and a second spelling of it would be a second thing to keep in
+ * step — the service also stops itself as part of the answer, which a caller emptying the player by
+ * hand cannot do.
+ */
+suspend fun MediaController.close() {
+    sendCustomCommand(SessionCommand(PlaybackCommands.Close, Bundle.EMPTY), Bundle.EMPTY).await()
+}
+
 suspend fun MediaController.setSleepTimer(minutes: Int) {
     sendCustomCommand(
         SessionCommand(PlaybackCommands.SetSleepTimer, Bundle.EMPTY),

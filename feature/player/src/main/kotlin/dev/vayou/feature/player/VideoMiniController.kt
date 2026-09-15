@@ -8,17 +8,20 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.MediaMetadata
+import dev.vayou.core.player.close
 import dev.vayou.core.ui.designsystem.VayouIcons
 import dev.vayou.core.ui.designsystem.components.VayouArtwork
 import dev.vayou.core.ui.designsystem.components.VayouIconButton
 import dev.vayou.core.ui.designsystem.components.VayouMiniPlayer
 import dev.vayou.core.ui.theme.VayouTheme
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /**
  * A film playing somewhere other than on the player, from anywhere else in the app.
@@ -49,6 +52,7 @@ fun VideoMiniController(
     onExpand: (uri: String, title: String?, isLive: Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val scope = rememberCoroutineScope()
     val route = rememberSelectedRoute()
     // What decides whether to look is the switch, not what is shown. Binding to the session starts
     // the service, and the service builds the player, the decoders and the whole cast framework --
@@ -113,6 +117,17 @@ fun VideoMiniController(
                 Icon(
                     imageVector = if (isPlaying) VayouIcons.PauseFilled else VayouIcons.Play,
                     contentDescription = stringResource(if (isPlaying) R.string.pause else R.string.play),
+                    tint = VayouTheme.colors.onSurface,
+                )
+            }
+            // The way out, which this bar needs and the music bar does not: a song ends and takes
+            // the bar with it, while a film left running was put there on purpose and stays until
+            // it is told otherwise. Without this the only way to end it is the notification, which
+            // means leaving the app to stop something the app is showing.
+            VayouIconButton(onClick = { scope.launch { controller?.close() } }) {
+                Icon(
+                    imageVector = VayouIcons.Close,
+                    contentDescription = stringResource(R.string.close),
                     tint = VayouTheme.colors.onSurface,
                 )
             }
