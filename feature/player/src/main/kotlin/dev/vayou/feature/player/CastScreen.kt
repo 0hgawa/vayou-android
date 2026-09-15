@@ -145,13 +145,6 @@ internal fun CastScreen(player: Player, deviceName: String?, onBack: () -> Unit)
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                CastTransportButton(
-                    glyph = VayouIcons.SkipPreviousFilled,
-                    label = R.string.previous_file,
-                    enabled = previous.isEnabled || isQueued,
-                ) {
-                    player.stepToPrevious()
-                }
                 // Not transport. The two keys that jumped within the film answered a question the
                 // bar above already answers -- it is dragged, and dragging is how anyone finds a
                 // moment in a film -- while the two things a room away leaves genuinely out of
@@ -160,6 +153,13 @@ internal fun CastScreen(player: Player, deviceName: String?, onBack: () -> Unit)
                 // order, and what sits either side of them is how the film is dressed and what
                 // follows it.
                 CastTransportButton(VayouIcons.Caption, R.string.subtitles) { isPickingCaption = true }
+                CastTransportButton(
+                    glyph = VayouIcons.SkipPreviousFilled,
+                    label = R.string.previous_file,
+                    enabled = previous.isEnabled || isQueued,
+                ) {
+                    player.stepToPrevious()
+                }
                 PlayerButton(onClick = playPause::onClick, size = PlayerButtonSize.Primary) {
                     Icon(
                         imageVector = if (playPause.showPlay) VayouIcons.Play else VayouIcons.PauseFilled,
