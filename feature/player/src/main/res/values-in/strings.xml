@@ -20,8 +20,6 @@
     <string name="repeat_to_unset">Tetapkan B</string>
     <string name="lock">Kunci kontrol</string>
     <string name="unlock">Buka kunci layar</string>
-    <string name="cast_skip_back">Mundur 15 detik</string>
-    <string name="cast_skip_forward">Maju 15 detik</string>
     <string name="previous_file">Sebelumnya</string>
     <string name="next_file">Berikutnya</string>
     <string name="skip_readout">%1$+d dtk</string>
@@ -83,7 +81,6 @@
     <string name="disconnect">Hentikan cast</string>
     <string name="queue">Sedang diputar</string>
     <string name="night_mode">Mode malam</string>
-    <string name="night_mode_on">Mode malam: Aktif</string>
     <string name="background_play">Putar di latar belakang</string>
     <string name="picture_in_picture">Mode gambar dalam gambar</string>
     <string name="player_live">LANGSUNG</string>

@@ -71,11 +71,15 @@ fun PlayerControls(
     onOpenScales: () -> Unit,
     onOpenSleepTimer: () -> Unit,
     isSleepTimerArmed: Boolean,
+    /** What is left of it, so the menu can read it out without being opened twice. */
+    sleepTimerRemainingMs: Long,
     onOpenEqualizer: () -> Unit,
     isEqualizerOn: Boolean,
     isNightMode: Boolean,
     onToggleNightMode: () -> Unit,
-    onPlayInBackground: () -> Unit,
+    /** Whether the sound is set to carry on once the player is left. */
+    isBackgroundPlay: Boolean,
+    onToggleBackgroundPlay: () -> Unit,
     onEnterPictureInPicture: (() -> Unit)?,
     /**
      * A live channel, which most of this bar has nothing to say about.
@@ -116,11 +120,13 @@ fun PlayerControls(
                 onBack = onBack,
                 onOpenSleepTimer = onOpenSleepTimer,
                 isSleepTimerArmed = isSleepTimerArmed,
+                sleepTimerRemainingMs = sleepTimerRemainingMs,
                 onOpenEqualizer = onOpenEqualizer,
                 isEqualizerOn = isEqualizerOn,
                 isNightMode = isNightMode,
                 onToggleNightMode = onToggleNightMode,
-                onPlayInBackground = onPlayInBackground,
+                isBackgroundPlay = isBackgroundPlay,
+                onToggleBackgroundPlay = onToggleBackgroundPlay,
                 modifier = Modifier.align(Alignment.TopStart),
             )
 
@@ -166,11 +172,15 @@ private fun TopBar(
     onBack: () -> Unit,
     onOpenSleepTimer: () -> Unit,
     isSleepTimerArmed: Boolean,
+    /** What is left of it, so the menu can read it out without being opened twice. */
+    sleepTimerRemainingMs: Long,
     onOpenEqualizer: () -> Unit,
     isEqualizerOn: Boolean,
     isNightMode: Boolean,
     onToggleNightMode: () -> Unit,
-    onPlayInBackground: () -> Unit,
+    /** Whether the sound is set to carry on once the player is left. */
+    isBackgroundPlay: Boolean,
+    onToggleBackgroundPlay: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
@@ -224,6 +234,11 @@ private fun TopBar(
                     } else {
                         VayouTheme.colors.onSurface
                     },
+                    // How long is left, on the edge the sheet this opens already puts the same
+                    // number against -- so it does not move between the two. Only while something
+                    // is counting: one armed for the end of a track has no hour to count towards,
+                    // and would have read 0:00.
+                    trailing = formatTime(sleepTimerRemainingMs).takeIf { sleepTimerRemainingMs > 0L },
                     onClick = {
                         menuOpen = false
                         onOpenSleepTimer()
@@ -247,9 +262,12 @@ private fun TopBar(
                 )
                 if (isNightModeSupported) {
                     VayouDropdownMenuItem(
-                        text = stringResource(
-                            if (isNightMode) R.string.night_mode_on else R.string.night_mode,
-                        ),
+                        // The name alone. The colour below is the signal all three rows that hold a
+                        // state can carry, and the words are not: the equalizer beside this one
+                        // opens a screen rather than toggling, so a ": On" appended to it would
+                        // promise something it does not do. This row was the only one saying it
+                        // twice.
+                        text = stringResource(R.string.night_mode),
                         icon = VayouIcons.DarkMode,
                         contentColor = if (isNightMode) {
                             VayouTheme.colors.accent
@@ -263,11 +281,22 @@ private fun TopBar(
                 }
                 VayouDropdownMenuItem(
                     text = stringResource(R.string.background_play),
-                    icon = VayouIcons.Background,
-                    onClick = {
-                        menuOpen = false
-                        onPlayInBackground()
+                    // The headset the settings row has always worn. It is the same idea seen from
+                    // the film rather than from the list, and one idea wearing two glyphs is two
+                    // ideas to whoever has met only one of them.
+                    icon = VayouIcons.Headset,
+                    // The same switch as that row, and lit like the three above it. It used to be a
+                    // way out -- press and the player closed with the film carrying on, a decision
+                    // about this once -- so one question had two answers and nothing here said
+                    // which was in force.
+                    contentColor = if (isBackgroundPlay) {
+                        VayouTheme.colors.accent
+                    } else {
+                        VayouTheme.colors.onSurface
                     },
+                    // The menu stays up, as night mode does: what this changes is not seen until the
+                    // player is left.
+                    onClick = onToggleBackgroundPlay,
                 )
             }
         }
@@ -355,11 +384,11 @@ private fun BottomBar(
         verticalArrangement = Arrangement.spacedBy(RowGap),
     ) {
         // A live stream has no duration and no position to read against one, so the clock and the
-        // bar are replaced rather than shown empty -- a seek bar with nowhere to go is a control
-        // that lies about what it can do.
-        if (isLive) {
-            LiveMark()
-        } else {
+        // bar are left out rather than shown empty -- a seek bar with nowhere to go is a control
+        // that lies about what it can do. Left out and not replaced: the mark that says a stream is
+        // live took the whole height of this block to say three words, and pushed the buttons down
+        // to make room for nothing. It sits in the corner below now.
+        if (!isLive) {
             // The clock and the bar are one block, on the margin the music player gives its own:
             // a seek bar is dragged to its ends, and a thumb that stops half a finger from the edge
             // of the screen is one you cannot put at zero. The discs below keep the narrower inset,
@@ -435,7 +464,12 @@ private fun BottomBar(
             // Outside the travelling row, so it keeps the corner. What is playing next is a
             // different question from how this one is shown, and it is the one control here that
             // must never be scrolled off.
-            if (!isLive) BarButton(VayouIcons.Queue, R.string.queue, onOpenQueue)
+            //
+            // A channel leaves that corner free for the same reason it has no seek bar: there is no
+            // next thing to line up. So the live mark takes it -- the one place in the bar that
+            // never scrolls away, which is worth more to a mark saying what you are watching than
+            // to anything that scrolls past it.
+            if (isLive) LiveMark() else BarButton(VayouIcons.Queue, R.string.queue, onOpenQueue)
         }
     }
 }
@@ -592,11 +626,17 @@ private fun TransportButton(
     }
 }
 
-/** A dot and a word where the clock would be: what is playing has no end to count towards. */
+/**
+ * A dot and a word in the corner the queue would hold: what is playing has no end to count towards,
+ * and nothing queued behind it.
+ *
+ * No padding of its own down the sides. The buttons beside it set the height of the row now, and
+ * keeping it would have made the whole bar taller than the discs.
+ */
 @Composable
 private fun LiveMark() {
     Row(
-        modifier = Modifier.padding(horizontal = TextInset, vertical = MarksGap),
+        modifier = Modifier.padding(horizontal = TextInset),
         horizontalArrangement = Arrangement.spacedBy(TextInset),
         verticalAlignment = Alignment.CenterVertically,
     ) {

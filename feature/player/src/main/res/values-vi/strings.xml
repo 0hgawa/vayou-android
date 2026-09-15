@@ -20,8 +20,6 @@
     <string name="repeat_to_unset">Đặt B</string>
     <string name="lock">Khoá điều khiển</string>
     <string name="unlock">Mở khoá màn hình</string>
-    <string name="cast_skip_back">Lùi 15 giây</string>
-    <string name="cast_skip_forward">Tiến 15 giây</string>
     <string name="previous_file">Trước</string>
     <string name="next_file">Tiếp</string>
     <string name="skip_readout">%1$+d giây</string>
@@ -83,7 +81,6 @@
     <string name="disconnect">Dừng truyền</string>
     <string name="queue">Đang phát</string>
     <string name="night_mode">Chế độ ban đêm</string>
-    <string name="night_mode_on">Chế độ ban đêm: Bật</string>
     <string name="background_play">Phát ở nền</string>
     <string name="picture_in_picture">Chế độ hình trong hình</string>
     <string name="player_live">TRỰC TIẾP</string>

@@ -82,14 +82,37 @@ fun SubtitleSheet(
     VayouSheet(onDismissRequest = onDismiss) {
         VayouSheetTitle(text = stringResource(R.string.subtitles))
 
+        // A ceiling and not a height: with the list below capped on its own, the content ends by
+        // itself and this only decides where it would be cut. The taller one, because capping the
+        // list alone moved the fault outwards -- at a plain list's share the panel was cut just
+        // under the tracks, and the rows the cap exists to keep in reach had to be scrolled to all
+        // the same.
         Column(
             modifier = Modifier
-                .heightIn(max = VayouSheetDefaults.ListMaxHeight)
+                .heightIn(max = VayouSheetDefaults.PanelMaxHeight)
                 .verticalScroll(rememberScrollState()),
         ) {
             // Which one is on. A tick and not a radio: a ring drawn over a frame of film reads as a
             // smudge, while a tick survives any scene.
-            Column(modifier = Modifier.selectableGroup()) {
+            //
+            // Scrolling on its own, and capped. These rows used to share the scroll with the menu
+            // under them, which let variable content govern a fixed menu: a release carrying a
+            // dozen tracks filled the cap by itself and pushed open a file, search online,
+            // translate, style and the delay past the fold -- so the controls that adjust subtitles
+            // vanished on exactly the files whose subtitles most need adjusting, with nothing on
+            // screen to say they were there.
+            //
+            // Five whole rows, not five and a half. A cut row was meant to say the list continues,
+            // but what it cuts is a track's own name, sliced through its letters, which reads as a
+            // rendering fault rather than as an invitation to scroll -- and the scrollbar carries
+            // that message without mutilating anything. Written in the row's own floor, so five
+            // rows stay five if that token ever moves.
+            Column(
+                modifier = Modifier
+                    .heightIn(max = VayouSheetDefaults.RowMinHeight * VisibleTracks)
+                    .verticalScroll(rememberScrollState())
+                    .selectableGroup(),
+            ) {
                 CheckedRow(
                     text = stringResource(R.string.subtitles_off),
                     isSelected = isOff,
@@ -288,3 +311,11 @@ private const val FastestRepeatMs = 20L
 
 /** What each wait keeps of the last, so a hold runs away rather than plodding. */
 private const val RepeatDecay = 0.8
+
+/**
+ * How many track rows stand without scrolling.
+ *
+ * Enough to read as a list rather than as a cropped row, and few enough that what follows the list
+ * is still on screen -- which is the point of capping it at all.
+ */
+private const val VisibleTracks = 5

@@ -28,6 +28,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
+import androidx.media3.common.C
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
@@ -39,6 +40,7 @@ import com.google.common.util.concurrent.MoreExecutors
 import dev.vayou.core.player.PlaybackService
 import dev.vayou.core.player.stepToNext
 import dev.vayou.core.player.stepToPrevious
+import dev.vayou.core.player.ui.rememberTracksState
 import dev.vayou.core.ui.designsystem.VayouIcons
 import dev.vayou.core.ui.designsystem.components.AlongTheTimeline
 import dev.vayou.core.ui.designsystem.components.VayouBackButton
@@ -70,6 +72,9 @@ internal fun CastScreen(player: Player, deviceName: String?, onBack: () -> Unit)
     // Enabled at the ends too, because there the button turns the queue over rather than doing
     // nothing -- see [stepToNext].
     val isQueued = player.mediaItemCount > 1
+    val captions = rememberTracksState(player, C.TRACK_TYPE_TEXT)
+    var isPickingCaption by remember { mutableStateOf(false) }
+    var isShowingQueue by remember { mutableStateOf(false) }
     val progress = rememberProgressStateWithTickInterval(player = player, tickIntervalMs = ProgressTickMs)
     val title = rememberTitleState(player).title.orEmpty()
     // Whether the television has something to show yet, not whether the transport says play. It
@@ -147,18 +152,20 @@ internal fun CastScreen(player: Player, deviceName: String?, onBack: () -> Unit)
                 ) {
                     player.stepToPrevious()
                 }
-                CastTransportButton(VayouIcons.Replay, R.string.cast_skip_back) {
-                    player.seekTo((player.currentPosition - SkipMs).coerceAtLeast(0L))
-                }
+                // Not transport. The two keys that jumped within the film answered a question the
+                // bar above already answers -- it is dragged, and dragging is how anyone finds a
+                // moment in a film -- while the two things a room away leaves genuinely out of
+                // reach had no key at all: which caption is on, and what is queued behind this. So
+                // the three in the middle are the three the phone's own player shows, in the same
+                // order, and what sits either side of them is how the film is dressed and what
+                // follows it.
+                CastTransportButton(VayouIcons.Caption, R.string.subtitles) { isPickingCaption = true }
                 PlayerButton(onClick = playPause::onClick, size = PlayerButtonSize.Primary) {
                     Icon(
                         imageVector = if (playPause.showPlay) VayouIcons.Play else VayouIcons.PauseFilled,
                         contentDescription = stringResource(if (playPause.showPlay) R.string.play else R.string.pause),
                         modifier = Modifier.size(PlayerButtonSize.PrimaryGlyph),
                     )
-                }
-                CastTransportButton(VayouIcons.FastForward, R.string.cast_skip_forward) {
-                    player.seekTo((player.currentPosition + SkipMs).coerceAtMost(player.duration))
                 }
                 CastTransportButton(
                     glyph = VayouIcons.SkipNextFilled,
@@ -167,8 +174,26 @@ internal fun CastScreen(player: Player, deviceName: String?, onBack: () -> Unit)
                 ) {
                     player.stepToNext()
                 }
+                CastTransportButton(VayouIcons.Queue, R.string.queue) { isShowingQueue = true }
             }
         }
+    }
+
+    // The list alone, in the sheet the audio picker uses. The style is drawn by the receiver, and
+    // the delay and the translation are done by a renderer that is not the one playing -- so three
+    // of the five things the phone's subtitle panel offers would be controls pretending to work.
+    if (isPickingCaption) {
+        PlayerOptionsSheet(
+            title = stringResource(R.string.subtitles),
+            options = trackOptions(captions, offLabel = stringResource(R.string.subtitles_off)),
+            onDismiss = { isPickingCaption = false },
+        )
+    }
+
+    // Whole: the app's own sheet handed the controller already in hand -- same rows, same shuffle,
+    // same repeat -- because a queue is a queue wherever it happens to be playing.
+    if (isShowingQueue) {
+        PlayerQueueSheet(player = player, onDismiss = { isShowingQueue = false })
     }
 }
 
@@ -240,9 +265,6 @@ internal fun CastOnlyScreen(onBack: () -> Unit) {
 
     CastScreen(player = controller, deviceName = route.name, onBack = onBack)
 }
-
-/** The same fifteen the old player jumped by from this screen. */
-private const val SkipMs = 15_000L
 
 /** A second: this drives a clock and a bar for a picture in another room, and nothing here moves
  *  fast enough to want more. */

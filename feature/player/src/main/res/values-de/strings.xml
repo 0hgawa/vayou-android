@@ -20,8 +20,6 @@
     <string name="repeat_to_unset">B setzen</string>
     <string name="lock">Bedienelemente sperren</string>
     <string name="unlock">Bildschirm entsperren</string>
-    <string name="cast_skip_back">15 Sekunden zurück</string>
-    <string name="cast_skip_forward">15 Sekunden vor</string>
     <string name="previous_file">Vorheriger</string>
     <string name="next_file">Nächster</string>
     <string name="skip_readout">%1$+d s</string>
@@ -83,7 +81,6 @@
     <string name="disconnect">Streamen beenden</string>
     <string name="queue">Läuft gerade</string>
     <string name="night_mode">Nachtmodus</string>
-    <string name="night_mode_on">Nachtmodus: An</string>
     <string name="background_play">Wiedergabe im Hintergrund</string>
     <string name="picture_in_picture">Bild-in-Bild-Modus</string>
     <string name="player_live">LIVE</string>

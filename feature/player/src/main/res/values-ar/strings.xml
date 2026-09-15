@@ -20,8 +20,6 @@
     <string name="repeat_to_unset">تعيين B</string>
     <string name="lock">قفل الأزرار</string>
     <string name="unlock">فتح قفل الشاشة</string>
-    <string name="cast_skip_back">15 ثانية للخلف</string>
-    <string name="cast_skip_forward">15 ثانية للأمام</string>
     <string name="previous_file">السابق</string>
     <string name="next_file">التالي</string>
     <string name="skip_readout">%1$+d ث</string>
@@ -83,7 +81,6 @@
     <string name="disconnect">إيقاف البث</string>
     <string name="queue">قيد التشغيل</string>
     <string name="night_mode">الوضع الليلي</string>
-    <string name="night_mode_on">الوضع الليلي: مفعّل</string>
     <string name="background_play">التشغيل في الخلفية</string>
     <string name="picture_in_picture">وضع صورة داخل صورة</string>
     <string name="player_live">مباشر</string>

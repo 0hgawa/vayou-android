@@ -47,6 +47,12 @@ fun VayouDropdownMenuItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     contentColor: Color = VayouTheme.colors.onSurface,
+    /**
+     * What the row is currently set to, against the far edge — a countdown, a reading. Null by
+     * default, so every menu that has nothing to report is drawn exactly as it was before this
+     * existed.
+     */
+    trailing: String? = null,
 ) {
     DropdownMenuItem(
         modifier = modifier.fillMaxWidth(),
@@ -63,8 +69,20 @@ fun VayouDropdownMenuItem(
                     text = text,
                     style = VayouTheme.typography.labelLarge,
                     color = contentColor,
-                    modifier = Modifier.padding(start = LabelGap),
+                    // The label takes whatever the reading leaves, so the two cannot meet however
+                    // long a translation runs.
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(start = LabelGap),
                 )
+                trailing?.let { reading ->
+                    Text(
+                        text = reading,
+                        style = VayouTheme.typography.labelLarge,
+                        color = contentColor,
+                        modifier = Modifier.padding(start = LabelGap),
+                    )
+                }
             }
         },
     )

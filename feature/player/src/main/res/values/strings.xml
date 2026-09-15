@@ -20,8 +20,6 @@
     <string name="repeat_to_unset">Set B</string>
     <string name="lock">Lock controls</string>
     <string name="unlock">Unlock screen</string>
-    <string name="cast_skip_back">Back 15 seconds</string>
-    <string name="cast_skip_forward">Forward 15 seconds</string>
     <string name="previous_file">Previous</string>
     <string name="next_file">Next</string>
     <!-- Signed on purpose: the sign is the only thing saying which way the film went. -->
@@ -89,7 +87,6 @@
 
     <string name="queue">Now playing</string>
     <string name="night_mode">Night mode</string>
-    <string name="night_mode_on">Night mode: On</string>
     <string name="background_play">Background play</string>
     <string name="picture_in_picture">Picture in Picture Mode</string>
     <string name="player_live">LIVE</string>

@@ -57,8 +57,8 @@ import dev.vayou.feature.music.MusicMiniController
 import dev.vayou.feature.music.MusicPlayerActivity
 import dev.vayou.feature.music.MusicScreen
 import dev.vayou.feature.network.NetworkScreen
-import dev.vayou.feature.player.CastMiniController
 import dev.vayou.feature.player.PlayerActivity
+import dev.vayou.feature.player.VideoMiniController
 import dev.vayou.feature.settings.SettingsScreen
 import javax.inject.Inject
 
@@ -79,6 +79,7 @@ class MainActivity : FragmentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             val preferences by preferencesRepository.applicationPreferences.collectAsStateWithLifecycle()
+            val playerPreferences by preferencesRepository.playerPreferences.collectAsStateWithLifecycle()
             val isDark = when (preferences.themeConfig) {
                 ThemeConfig.SYSTEM -> isSystemInDarkTheme()
                 ThemeConfig.OFF -> false
@@ -120,6 +121,7 @@ class MainActivity : FragmentActivity() {
                 ) {
                     VayouApp(
                         onPermissionGranted = synchronizer::startSync,
+                        isBackgroundPlay = playerPreferences.autoBackgroundPlay,
                         onPlayVideo = { request ->
                             startActivity(
                                 PlayerActivity.intentFor(
@@ -151,6 +153,9 @@ class MainActivity : FragmentActivity() {
 @Composable
 private fun VayouApp(
     onPermissionGranted: () -> Unit,
+    /** Whether a film could still be running with the player closed, which is what decides whether
+     *  the bar below binds to the session at all. */
+    isBackgroundPlay: Boolean,
     onPlayVideo: (PlaybackTarget) -> Unit,
     onPlaySong: (uri: String, queue: List<String>) -> Unit,
     /** A track on a share: an address and a name, which is all the library knows about it. */
@@ -216,15 +221,20 @@ private fun VayouApp(
                 // Above the navigation, and outside the rail check: on a wide window there is no
                 // bottom bar to sit on, and the bar is still where a minimised player lives.
                 Column {
-                    // Above the music bar: a film on a television is the louder of the two, and
-                    // only one of them is ever showing in practice.
-                    CastMiniController(
-                        onExpand = {
-                            // Brought forward rather than opened afresh: the player is already
-                            // behind this screen with the film it sent, and a new instance would
-                            // ask the service to open it a second time.
+                    // Above the music bar, though the two can never both be showing: between the
+                    // strict question one asks of the session's media type and the loose one the
+                    // other asks, every item lands in exactly one of them.
+                    VideoMiniController(
+                        isBackgroundPlay = isBackgroundPlay,
+                        onExpand = { uri, title, isLive ->
+                            // Named rather than raised empty. Closing the player destroys the
+                            // activity, so there is no instance to bring forward, and one built
+                            // fresh with nothing named ends on the screen that shuts when no
+                            // television is selected. Whether it is live travels with it, or a
+                            // channel would reopen dressed as a film and rearrange itself once the
+                            // stream answered.
                             context.startActivity(
-                                Intent(context, PlayerActivity::class.java)
+                                PlayerActivity.intentFor(context, uri, title, isLive = isLive)
                                     .addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT),
                             )
                         },

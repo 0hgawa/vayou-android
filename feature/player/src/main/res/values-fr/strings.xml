@@ -20,8 +20,6 @@
     <string name="repeat_to_unset">Définir B</string>
     <string name="lock">Verrouiller les commandes</string>
     <string name="unlock">Déverrouiller l’écran</string>
-    <string name="cast_skip_back">15 secondes en arrière</string>
-    <string name="cast_skip_forward">15 secondes en avant</string>
     <string name="previous_file">Précédent</string>
     <string name="next_file">Suivant</string>
     <string name="skip_readout">%1$+d s</string>
@@ -83,7 +81,6 @@
     <string name="disconnect">Arrêter la diffusion</string>
     <string name="queue">En cours de lecture</string>
     <string name="night_mode">Mode nuit</string>
-    <string name="night_mode_on">Mode nuit : activé</string>
     <string name="background_play">Lecture en arrière-plan</string>
     <string name="picture_in_picture">Mode image dans l’image</string>
     <string name="player_live">EN DIRECT</string>

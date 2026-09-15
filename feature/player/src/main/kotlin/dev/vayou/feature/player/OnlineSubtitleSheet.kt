@@ -52,11 +52,19 @@ import dev.vayou.core.ui.theme.VayouTheme
 @Composable
 fun OnlineSubtitleSheet(
     state: OnlineSubtitleState,
+    /** What the film is called, so the field opens on something to edit rather than to compose. */
+    title: String?,
     onSearch: (query: String?, languageId: String) -> Unit,
     onPick: (OpenSubtitleResult) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    var query by remember { mutableStateOf("") }
+    // The name the film already has. An empty box under a list that had plainly just been fetched
+    // read as a search with nothing behind it, and left anyone wanting to narrow the results typing
+    // out the name of the film they were sitting in front of.
+    //
+    // Saved across a rotation, as the language picker beside it already was: what had been typed
+    // used to be gone the moment the phone turned.
+    var query by rememberSaveable { mutableStateOf(title.orEmpty()) }
     var languageId by rememberSaveable { mutableStateOf("") }
     LaunchedEffect(Unit) { onSearch(null, languageId) }
 

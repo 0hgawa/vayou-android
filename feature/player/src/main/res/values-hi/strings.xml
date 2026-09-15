@@ -20,8 +20,6 @@
     <string name="repeat_to_unset">B तय करें</string>
     <string name="lock">नियंत्रण लॉक करें</string>
     <string name="unlock">स्क्रीन अनलॉक करें</string>
-    <string name="cast_skip_back">15 सेकंड पीछे</string>
-    <string name="cast_skip_forward">15 सेकंड आगे</string>
     <string name="previous_file">पिछला</string>
     <string name="next_file">अगला</string>
     <string name="skip_readout">%1$+d से</string>
@@ -83,7 +81,6 @@
     <string name="disconnect">कास्ट रोकें</string>
     <string name="queue">अभी चल रहा है</string>
     <string name="night_mode">नाइट मोड</string>
-    <string name="night_mode_on">नाइट मोड: चालू</string>
     <string name="background_play">बैकग्राउंड में चलाएँ</string>
     <string name="picture_in_picture">पिक्चर-इन-पिक्चर मोड</string>
     <string name="player_live">लाइव</string>

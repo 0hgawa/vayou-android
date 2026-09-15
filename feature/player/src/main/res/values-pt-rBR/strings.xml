@@ -15,7 +15,6 @@
 
     <string name="queue">Tocando agora</string>
     <string name="night_mode">Modo noturno</string>
-    <string name="night_mode_on">Modo noturno: ligado</string>
     <string name="background_play">Tocar em segundo plano</string>
     <string name="picture_in_picture">Modo picture in picture</string>
     <string name="player_live">AO VIVO</string>
@@ -23,8 +22,6 @@
     <string name="shuffle">Aleatório</string>
     <string name="repeat">Repetir</string>
     <string name="reorder">Mover</string>
-    <string name="cast_skip_back">Voltar 15 segundos</string>
-    <string name="cast_skip_forward">Avançar 15 segundos</string>
     <string name="skip_silence">Pular silêncio</string>
     <string name="back">Voltar</string>
     <string name="rotate">Rotação da tela</string>

@@ -190,6 +190,19 @@ object VayouSheetDefaults {
         @ReadOnlyComposable
         get() = if (LocalSheetFillsHeight.current) Dp.Infinity else screenHeight * ListHeightShare
 
+    /**
+     * How tall a sheet that is a list *and* a menu may grow: the subtitle panel.
+     *
+     * A tenth above a plain list, because the rows under the list are not something you scroll to
+     * -- keeping them in view is the whole reason the list above them is capped. At a list's own
+     * share the panel was cut just below the tracks and those rows had to be reached by scrolling
+     * anyway, which is the same fault one level out.
+     */
+    val PanelMaxHeight: Dp
+        @Composable
+        @ReadOnlyComposable
+        get() = if (LocalSheetFillsHeight.current) Dp.Infinity else screenHeight * PanelHeightShare
+
     /** A queue is read and scrolled rather than picked from once, and it is the one list worth
      *  giving the extra fifth of the screen to. */
     val QueueMaxHeight: Dp
@@ -235,5 +248,9 @@ private const val ScrimAlpha = 0.32f
 /** Enough that a dozen rows are worth scrolling, little enough that what the sheet is over is still
  *  visible behind it -- which is what says it is a sheet rather than a screen. */
 private const val ListHeightShare = 0.6f
+
+/** Between the two: the tracks above are capped on their own, so this has only to clear the menu
+ *  that follows them. */
+private const val PanelHeightShare = 0.7f
 
 private const val QueueHeightShare = 0.8f

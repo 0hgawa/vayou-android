@@ -57,14 +57,6 @@ class PlayerActivity : ComponentActivity() {
     private val preferences: PlayerPreferences
         get() = preferencesRepository.playerPreferences.value
 
-    /**
-     * Set by the "carry on in the background" action, read once on the way out.
-     *
-     * A field rather than a preference: this is a decision about this film on this occasion, and
-     * writing it down would change what happens the next time the player is closed by the back key.
-     */
-    private var isLeavingToBackground = false
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // Both scrims transparent. The bare call lays a nine-tenths white plate under the
@@ -102,10 +94,6 @@ class PlayerActivity : ComponentActivity() {
                     isInPictureInPicture = isInPip,
                     onBack = ::finish,
                     onPlayerReady = { player = it },
-                    onPlayInBackground = {
-                        isLeavingToBackground = true
-                        finish()
-                    },
                     onEnterPictureInPicture = ::enterPictureInPictureNow,
                 )
             }
@@ -113,14 +101,26 @@ class PlayerActivity : ComponentActivity() {
     }
 
     /**
-     * The last chance to write the position down while the player still has one.
+     * Where the ways out part, and the last moment the player can still be asked anything.
      *
-     * onDestroy is too late: the ViewModel is cleared alongside it and releases the player, and a
-     * released player reports nothing. Leaving by the back button, by the recents list or by
-     * turning the screen off all pass through here.
+     * onDestroy is too late for either question: androidx clears the ViewModel first, and a cleared
+     * ViewModel has already released the controller -- so a call made there goes through, finds
+     * nothing to stop or to ask, and returns. That is why the switch governing background play
+     * never governed anything.
+     *
+     * [isChangingConfigurations] marks the phone being turned, which is neither leaving nor closing
+     * and must not stop or write anything. In picture-in-picture nothing is decided at all: this
+     * runs there when the little window is pushed aside, and a film in that window is one being
+     * watched.
+     *
+     * [isFinishing] marks the ways out that end the film -- the recents list, mostly, since the back
+     * key and the close action settle it in [finish] a beat earlier.
      */
     override fun onStop() {
-        viewModel.savePosition()
+        if (!isChangingConfigurations && !isInPip) {
+            viewModel.savePosition()
+            if (isFinishing) viewModel.stopPlayback()
+        }
         super.onStop()
     }
 
@@ -143,13 +143,18 @@ class PlayerActivity : ComponentActivity() {
                 ),
             )
         }
+        // Here and not in onStop, which is a beat too late to silence anything: it runs once the
+        // activity has animated out, and that beat was a second of the film still audible over the
+        // library it had gone back to. This is the moment of the press.
+        //
+        // The position is written before the session is emptied, or reopening would find a film
+        // that had never started.
+        viewModel.savePosition()
+        viewModel.stopPlayback()
         super.finish()
     }
 
     override fun onDestroy() {
-        // isFinishing, not every destroy: a rotation destroys this activity too, and pausing there
-        // would stop the film every time the phone turned.
-        if (isFinishing) viewModel.stopPlayback(keepPlaying = isLeavingToBackground)
         // The receiver outlives the composition and has to be taken down by hand; leaving it
         // registered leaks the activity for as long as the process lives.
         toggleReceiver?.let { unregisterReceiver(it) }

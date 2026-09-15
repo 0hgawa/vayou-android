@@ -20,8 +20,6 @@
     <string name="repeat_to_unset">Задать B</string>
     <string name="lock">Заблокировать управление</string>
     <string name="unlock">Разблокировать экран</string>
-    <string name="cast_skip_back">На 15 секунд назад</string>
-    <string name="cast_skip_forward">На 15 секунд вперёд</string>
     <string name="previous_file">Предыдущий</string>
     <string name="next_file">Следующий</string>
     <string name="skip_readout">%1$+d с</string>
@@ -83,7 +81,6 @@
     <string name="disconnect">Остановить трансляцию</string>
     <string name="queue">Сейчас играет</string>
     <string name="night_mode">Ночной режим</string>
-    <string name="night_mode_on">Ночной режим: вкл.</string>
     <string name="background_play">Фоновое воспроизведение</string>
     <string name="picture_in_picture">Картинка в картинке</string>
     <string name="player_live">ЭФИР</string>

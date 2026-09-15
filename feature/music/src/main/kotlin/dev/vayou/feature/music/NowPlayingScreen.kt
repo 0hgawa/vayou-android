@@ -642,20 +642,29 @@ private fun Transport(
                         modifier = Modifier.size(VayouTheme.iconSize.lg),
                     )
                 }
-                // The one filled control on the screen. Everything else here is a glyph on the
-                // surface, so play needs no label to be the thing a thumb goes to.
+                // The one control on the screen wearing a disc at all, which is where its weight
+                // comes from -- not from how loudly the disc is painted. At full strength it was a
+                // solid white plate in the dark theme, the lightest object on a screen built so the
+                // artwork dominates it; held back to a fraction of the same ink it still reads as a
+                // target. The film player's controls have carried that weight all along.
+                //
+                // Tied to onSurface rather than to white, so the light theme gets a pale grey disc
+                // with dark ink from the same line.
                 Box(
                     modifier = Modifier
                         .size(PlayerButtonSize.Primary)
                         .clip(CircleShape)
-                        .background(VayouTheme.colors.onSurface)
+                        .background(VayouTheme.colors.onSurface.copy(alpha = TrackAlpha))
                         .clickable { if (isPlaying) player.pause() else player.play() },
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
                         imageVector = if (isPlaying) VayouIcons.PauseFilled else VayouIcons.Play,
                         contentDescription = stringResource(if (isPlaying) R.string.pause else R.string.play),
-                        tint = VayouTheme.colors.surface,
+                        // Full strength as the disc steps back: the glyph was cut out of it in the
+                        // surface colour, and there is no longer enough ink there to cut anything
+                        // out of.
+                        tint = VayouTheme.colors.onSurface,
                         modifier = Modifier.size(PlayGlyph),
                     )
                 }
@@ -792,6 +801,9 @@ private const val GradientMidBlend = 0.75f
 
 private const val TickMs = 500L
 
+/** How much ink the two surfaces drawn *in* onSurface take: the unplayed track, and the disc under
+ *  the play key. One constant and not two spellings of a number, which are two values waiting to
+ *  drift apart. */
 private const val TrackAlpha = 0.3f
 
 /**

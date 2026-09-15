@@ -20,8 +20,6 @@
     <string name="repeat_to_unset">Fijar B</string>
     <string name="lock">Bloquear los controles</string>
     <string name="unlock">Desbloquear la pantalla</string>
-    <string name="cast_skip_back">15 segundos atrás</string>
-    <string name="cast_skip_forward">15 segundos adelante</string>
     <string name="previous_file">Anterior</string>
     <string name="next_file">Siguiente</string>
     <string name="skip_readout">%1$+d s</string>
@@ -83,7 +81,6 @@
     <string name="disconnect">Dejar de enviar</string>
     <string name="queue">Reproduciendo ahora</string>
     <string name="night_mode">Modo noche</string>
-    <string name="night_mode_on">Modo noche: activado</string>
     <string name="background_play">Reproducción en segundo plano</string>
     <string name="picture_in_picture">Modo imagen en imagen</string>
     <string name="player_live">EN VIVO</string>

@@ -67,7 +67,6 @@ internal fun PlayerScreen(
     isInPictureInPicture: Boolean,
     onBack: () -> Unit,
     onPlayerReady: (Player) -> Unit,
-    onPlayInBackground: () -> Unit,
     onEnterPictureInPicture: () -> Unit,
     viewModel: PlayerViewModel = hiltViewModel(),
 ) {
@@ -404,12 +403,16 @@ internal fun PlayerScreen(
                 onRotate = activity::toggleOrientation,
                 onOpenSleepTimer = { sleepSheetOpen = true },
                 isSleepTimerArmed = sleepTimer.isArmed,
+                sleepTimerRemainingMs = sleepTimer.remainingMs,
                 onOpenEqualizer = { equalizerSheetOpen = true },
                 // False where the device has no equalizer at all, which is the same as off.
                 isEqualizerOn = equalizer?.isEnabled == true,
                 isNightMode = preferences.nightModeEnabled,
                 onToggleNightMode = { viewModel.setNightMode(!preferences.nightModeEnabled) },
-                onPlayInBackground = onPlayInBackground,
+                isBackgroundPlay = preferences.autoBackgroundPlay,
+                onToggleBackgroundPlay = {
+                    viewModel.updatePreferences { copy(autoBackgroundPlay = !autoBackgroundPlay) }
+                },
                 onEnterPictureInPicture = onEnterPictureInPicture.takeIf { PictureInPicture.isSupported },
                 isLive = isLive,
                 hasTextTracks = subtitleTracks.tracks.isNotEmpty(),
@@ -571,6 +574,10 @@ internal fun PlayerScreen(
             if (onlineSheetOpen) {
                 OnlineSubtitleSheet(
                     state = viewModel.onlineSubtitles,
+                    // Asked of the player, not of the title state beside it: that one starts empty
+                    // and fills in from an effect after the first composition, and a field only
+                    // takes what it is handed the first time -- so it would have kept the emptiness.
+                    title = player.mediaMetadata.title?.toString(),
                     onSearch = { query, language -> viewModel.searchSubtitles(query, language) },
                     // Back to the track list once the file is on the film, because that list is
                     // the answer: the caption is already selected by the time this runs, and the

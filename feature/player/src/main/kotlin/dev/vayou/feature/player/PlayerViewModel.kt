@@ -139,6 +139,14 @@ class PlayerViewModel @Inject constructor(
         // Set before suspending, so a second call while the lookup is in flight sees it. This runs
         // again on every configuration change, and opening afresh would seek back to zero.
         if (openedUri == request.uri) return
+        // The field above says nothing about a film already running: a screen built fresh brings a
+        // view model that has opened nothing, and the bar that reopens the player names the film it
+        // found in the session. The player is what knows. A caller that names a position still
+        // passes through, which is what "play from the start" is.
+        if (request.startPositionMs == null && player.currentMediaItem?.mediaId == request.uri) {
+            openedUri = request.uri
+            return
+        }
         openedUri = request.uri
 
         viewModelScope.launch {
@@ -512,16 +520,19 @@ class PlayerViewModel @Inject constructor(
      * rather than merely out of sight. Closing the player means closing the film -- unless the
      * viewer has asked for the sound to carry on, which is what a lecture in a pocket is.
      *
-     * [keepPlaying] is them saying so on the way out, where [PlayerPreferences.autoBackgroundPlay]
-     * is them having said so in advance. Either answers the same question.
+     * One question with one answer: [PlayerPreferences.autoBackgroundPlay], which the player's own
+     * menu and the settings list both set. The player used to carry a second way of saying it -- a
+     * way out that kept this film playing, just this once -- and nothing in the menu said which of
+     * the two was in force.
      */
-    fun stopPlayback(keepPlaying: Boolean = false) {
+    fun stopPlayback() {
         // Emptied, not merely paused. The service outlives this screen, and a film left loaded in
-        // it is a film the notification goes on offering and the library's music bar goes on
-        // showing -- there is one session, and what is in it is what the rest of the app sees.
+        // it is a film the notification goes on offering and the library's bar goes on showing --
+        // there is one session, and what is in it is what the rest of the app sees.
         //
-        // The position is already written: the activity saves it on stop, which runs before this.
-        if (!keepPlaying && !preferencesRepository.playerPreferences.value.autoBackgroundPlay) {
+        // The position is already written: the caller does it first, or reopening would find a film
+        // that had never started.
+        if (!preferencesRepository.playerPreferences.value.autoBackgroundPlay) {
             controller?.run {
                 clearMediaItems()
                 stop()

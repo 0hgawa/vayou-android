@@ -20,8 +20,6 @@
     <string name="repeat_to_unset">B’yi ayarla</string>
     <string name="lock">Kontrolleri kilitle</string>
     <string name="unlock">Ekranın kilidini aç</string>
-    <string name="cast_skip_back">15 saniye geri</string>
-    <string name="cast_skip_forward">15 saniye ileri</string>
     <string name="previous_file">Önceki</string>
     <string name="next_file">Sonraki</string>
     <string name="skip_readout">%1$+d sn</string>
@@ -83,7 +81,6 @@
     <string name="disconnect">Yayını durdur</string>
     <string name="queue">Şimdi çalıyor</string>
     <string name="night_mode">Gece modu</string>
-    <string name="night_mode_on">Gece modu: Açık</string>
     <string name="background_play">Arka planda oynatma</string>
     <string name="picture_in_picture">Resim içinde resim modu</string>
     <string name="player_live">CANLI</string>

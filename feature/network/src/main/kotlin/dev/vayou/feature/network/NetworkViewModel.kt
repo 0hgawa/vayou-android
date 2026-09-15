@@ -32,6 +32,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -91,9 +92,19 @@ class NetworkViewModel @Inject constructor(
         discoveryJob?.cancel()
         _uiState.update { it.copy(isLoading = true) }
         discoveryJob = viewModelScope.launch {
-            discovery.discover().collect { servers ->
-                _uiState.update { it.copy(discoveredServers = servers, isLoading = false) }
-            }
+            discovery.discover()
+                // The scan ending is what stops the spinner, not the first answer to it. Clearing
+                // the flag inside collect meant only an emission cleared it, and a network with
+                // nothing shared on it -- or no network at all -- emits nothing: the flow finished,
+                // the body never ran, and the header span for as long as the screen was open. The
+                // empty state this screen already carries was unreachable for exactly the one case
+                // that needed it.
+                //
+                // onCompletion rather than a line after collect, because it runs on cancellation
+                // too: every fresh scan cancels the one before it, and pressing the button twice
+                // would otherwise leave the spinner running against a scan already abandoned.
+                .onCompletion { _uiState.update { it.copy(isLoading = false) } }
+                .collect { servers -> _uiState.update { it.copy(discoveredServers = servers) } }
         }
     }
 
