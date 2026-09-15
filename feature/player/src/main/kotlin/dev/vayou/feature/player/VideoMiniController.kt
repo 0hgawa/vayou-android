@@ -59,7 +59,8 @@ fun VideoMiniController(
     // so it is asked for only where a film could still be running: a television selected, or the
     // switch on. With neither, closing the player empties the session and there would be nothing
     // to find.
-    val controller = rememberPlaybackController(isWanted = route != null || isBackgroundPlay)
+    val isWanted = route != null || isBackgroundPlay
+    val controller = rememberPlaybackController(isWanted = isWanted)
 
     var uri by remember { mutableStateOf<String?>(null) }
     var isPlaying by remember { mutableStateOf(false) }
@@ -67,26 +68,37 @@ fun VideoMiniController(
     var title by remember { mutableStateOf("") }
     var progress by remember { mutableFloatStateOf(0f) }
 
+    // Forgotten when there is no longer anywhere a film could be playing -- and not when the
+    // connection goes, which is a different thing entirely. The controller is let go every time
+    // this screen stops and taken again when it starts, so a trip into the player releases it
+    // twice; clearing on that slid the bar off the bottom and back up on every return. What is
+    // playing does not change while we are away. The music bar beside this one says the same.
+    LaunchedEffect(isWanted) { if (!isWanted) uri = null }
+
     LaunchedEffect(controller) {
-        val player = controller
-        if (player == null) {
-            // Forgotten along with the connection, not merely left unread. Returning with the last
-            // reading still standing kept the bar on screen over a session that had gone: it named
-            // a film, offered a pause that reached nothing, and led back to what was no longer
-            // playing.
-            uri = null
-            return@LaunchedEffect
-        }
+        val player = controller ?: return@LaunchedEffect
         // Polled rather than listened to: the position moves without an event, and this bar is a
         // progress line and a play button -- everything on it changes with the clock.
         while (true) {
             val item = player.currentMediaItem
-            // What the session actually holds, and not the setting that made this look: a bar that
-            // appeared on the strength of a switch would be a bar over nothing.
-            uri = item?.mediaId?.takeIf { item.mediaMetadata.mediaType != MediaMetadata.MEDIA_TYPE_MUSIC }
+            when {
+                // What the session actually holds, and not the setting that made this look: a bar
+                // that appeared on the strength of a switch would be a bar over nothing.
+                item != null -> {
+                    uri = item.mediaId.takeIf { item.mediaMetadata.mediaType != MediaMetadata.MEDIA_TYPE_MUSIC }
+                    isLive = player.isCurrentMediaItemLive
+                    title = item.mediaMetadata.title?.toString().orEmpty()
+                }
+                // Nothing queued at all, which is a session that has ended rather than one in the
+                // middle of something.
+                player.mediaItemCount == 0 -> uri = null
+                // Otherwise a gap, and the reading stands. Putting one film on in place of another
+                // empties the timeline for an instant -- it travels to this side of the session a
+                // message at a time -- and a bar that believed the first sample to land in that
+                // instant slid off the bottom of the screen and back up again, on every change of
+                // film.
+            }
             isPlaying = player.isPlaying
-            isLive = player.isCurrentMediaItemLive
-            title = item?.mediaMetadata?.title?.toString().orEmpty()
             progress = (player.currentPosition.toFloat() / player.duration.coerceAtLeast(1)).coerceIn(0f, 1f)
             delay(TickMs)
         }

@@ -3,6 +3,7 @@ package dev.vayou.core.ui.designsystem.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -10,7 +11,7 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.navigationBarsIgnoringVisibility
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -44,6 +45,10 @@ data class VayouNavBarItem(val icon: ImageVector, val selectedIcon: ImageVector,
  * that are always all four, so the question is only which one, and a filled shape answers it at a
  * glance without a second colour in the palette.
  */
+// The inset read below is still marked experimental, and it is the only thing the framework offers
+// that answers the question asked there: how much room the system's bar takes, whatever it happens
+// to be doing this instant.
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun VayouNavBar(
     items: List<VayouNavBarItem>,
@@ -55,7 +60,13 @@ fun VayouNavBar(
         modifier = modifier
             .fillMaxWidth()
             .background(VayouTheme.colors.surface)
-            .windowInsetsPadding(WindowInsets.navigationBars)
+            // How tall the system's bar is, and not whether it is showing this instant. The plain
+            // inset follows the system's own animation frame by frame: opening the player hides
+            // those bars, and this bar -- on the screen left standing behind it -- rode that
+            // animation upwards, carrying everything stacked above it along, then back down on the
+            // way out. The bar under the library has no business moving because another screen
+            // went full screen.
+            .windowInsetsPadding(WindowInsets.navigationBarsIgnoringVisibility)
             .height(BarHeight)
             .selectableGroup(),
     ) {

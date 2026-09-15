@@ -66,7 +66,14 @@ class PlayerActivity : ComponentActivity() {
             statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
         )
-        showSystemBars(false)
+        // The bars are not touched here. Every screen this activity can show wants them up on
+        // arrival -- the player because its controls start visible, the cast screens because they
+        // are ordinary screens with a back button -- and each of them says so for itself.
+        //
+        // Hiding them here said the opposite, a frame before the first of those asked for them
+        // back. The system animates that return, the bottom inset grows from nothing to the height
+        // of the bar, and the controls padded by it climbed the screen while the window was still
+        // sliding in from the side: two motions at once, one of them meaning nothing.
         applyOrientation(preferences.playerScreenOrientation)
 
         toggleReceiver = PictureInPicture.registerToggleReceiver(this) {

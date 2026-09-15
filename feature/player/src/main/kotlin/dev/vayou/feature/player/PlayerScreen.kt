@@ -39,6 +39,7 @@ import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.common.Timeline
+import androidx.media3.common.VideoSize
 import androidx.media3.ui.compose.PlayerSurface
 import androidx.media3.ui.compose.modifiers.resizeWithContentScale
 import androidx.media3.ui.compose.state.rememberNextButtonState
@@ -104,6 +105,9 @@ internal fun PlayerScreen(
     val progress = rememberProgressStateWithTickInterval(player = player, tickIntervalMs = TickIntervalMs)
     val presentation = rememberPresentationState(player)
     val zoomState = rememberZoomState()
+    // Where the pinch was left on this file. Read once it is known rather than on every pass, so a
+    // pinch in progress is not fought by the value it started from.
+    LaunchedEffect(viewModel.savedZoom) { viewModel.savedZoom?.let(zoomState::restore) }
     val abRepeat = rememberABRepeatState(player)
     val sleepTimer = rememberSleepTimerState(player)
     var sleepSheetOpen by remember { mutableStateOf(false) }
@@ -159,6 +163,7 @@ internal fun PlayerScreen(
     var announcedScale: VideoContentScale? by remember { mutableStateOf(null) }
     val isLive = rememberIsLive(player, hint = request.isLive)
     val hasArrived = rememberHasArrived(player, request.uri)
+    val sizeIsCurrent = rememberSizeIsCurrent(player)
 
     val centreReadout = playerCentreReadout(
         axis = axis,
@@ -349,7 +354,7 @@ internal fun PlayerScreen(
             // edge of the film rather than the edge of the screen.
             SubtitleOverlay(player = player, modifier = pinched, translateTo = translateTo, style = preferences)
 
-            // Covered until the frame is ready *and* its shape is known.
+            // Covered until the frame is ready *and* its shape is this film's own.
             //
             // Media3 lifts its own shutter when the first frame renders, but the modifier that gives
             // the surface its aspect takes the size from a different callback -- and with no size it
@@ -357,9 +362,14 @@ internal fun PlayerScreen(
             // alone shows a frame or two of the film stretched edge to edge before it snaps to its
             // own shape, which is the flash on opening.
             //
+            // Whose size it is and not whether there is one: the player keeps the last size it was
+            // told, so on a change of film there is a size, and it is the wrong one. See
+            // [rememberSizeIsCurrent], which answers the missing case as well -- a size that belongs
+            // to nothing belongs to this film either.
+            //
             // Black, not a scrim: this is the absence of a picture rather than something laid over
             // one, and it sits above the captions so none are drawn on an empty screen.
-            if (!hasArrived || presentation.coverSurface || presentation.videoSizeDp == null) {
+            if (!hasArrived || presentation.coverSurface || !sizeIsCurrent) {
                 Box(
                     modifier = Modifier
                         .matchParentSize()
@@ -757,6 +767,43 @@ private enum class PickerKind { Subtitle, Audio, Speed, Scale }
  * timeline, and the timeline arrives after the screen does. Read once during composition it would
  * be false for every channel, because nothing has loaded yet at that point.
  */
+/**
+ * Whether the size the player reports belongs to the film it is playing *now*.
+ *
+ * The surface takes its shape from that size, and the player keeps the last one it was told until
+ * the next film's decoder says otherwise. So on a change of film the shape on screen is the shape of
+ * the film before it, and the first frames of the new one are drawn into it before it snaps -- the
+ * jump.
+ *
+ * Neither guard beside this one catches that. [rememberHasArrived] is keyed to the file the screen
+ * was opened with, so it never rearms for the next in the queue; and a size that is merely stale is
+ * not a missing one, so asking whether there is a size at all answers yes.
+ *
+ * It is worse where the player outlives the screen -- background play, or casting -- because then a
+ * freshly opened screen meets a player that still remembers the film before this one.
+ */
+@Composable
+private fun rememberSizeIsCurrent(player: Player): Boolean {
+    var sizedFor by remember(player) {
+        mutableStateOf(player.currentMediaItem?.mediaId?.takeIf { player.videoSize != VideoSize.UNKNOWN })
+    }
+    var playing by remember(player) { mutableStateOf(player.currentMediaItem?.mediaId) }
+    DisposableEffect(player) {
+        val listener = object : Player.Listener {
+            override fun onVideoSizeChanged(videoSize: VideoSize) {
+                sizedFor = player.currentMediaItem?.mediaId
+            }
+
+            override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+                playing = mediaItem?.mediaId
+            }
+        }
+        player.addListener(listener)
+        onDispose { player.removeListener(listener) }
+    }
+    return sizedFor != null && sizedFor == playing
+}
+
 /**
  * Whether the player has reached the film this screen was opened for.
  *

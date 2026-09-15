@@ -173,6 +173,7 @@ class PlayerViewModel @Inject constructor(
             // The first item of a queue never reaches [onItemOpened] -- its transition is announced
             // as a change of playlist -- so what it remembers is applied from the read above.
             applySubtitleDelay(saved?.subtitleDelayMilliseconds ?: NoSubtitleDelay)
+            savedZoom = saved?.videoScale
 
             // After preparing, because a subtitle is added by replacing the item playing, and there
             // is nothing to replace until there is something playing.
@@ -286,6 +287,15 @@ class PlayerViewModel @Inject constructor(
             mediaRepository.updateMediumPosition(uri, if (finished) StartOfFile else position)
         }
     }
+
+    /**
+     * How far into the picture this file was last left, for the screen to put back.
+     *
+     * Null until the file has been read, which is how the screen tells "not known yet" from "this
+     * file was left at one". It was being written and never read: a pinch survived nothing.
+     */
+    var savedZoom: Float? by mutableStateOf(null)
+        private set
 
     /**
      * How far into the picture this file was left. Written on the end of a pinch and not on every
