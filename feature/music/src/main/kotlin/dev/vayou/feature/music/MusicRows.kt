@@ -28,6 +28,7 @@ import dev.vayou.core.ui.designsystem.components.VayouFolderGraphic
 import dev.vayou.core.ui.designsystem.components.VayouSegmentedListItem
 import dev.vayou.core.ui.designsystem.components.VayouSelectionMark
 import dev.vayou.core.ui.theme.VayouTheme
+import dev.vayou.core.ui.theme.avatarToneFor
 
 /** An album, an artist or a folder, and how many tracks are under it. */
 @Composable
@@ -75,6 +76,15 @@ internal fun GroupRow(
                         icon = if (group.key == SmartPlaylist.Favourites) VayouIcons.StarFilled else tab.groupMark,
                         // Round for a person, square for a thing.
                         shape = if (tab == MusicTab.Artists) CircleShape else VayouTheme.shapes.medium,
+                        // The tile stays the grey every other row has. What changes is the letter: an artist
+                        // has no cover to tell one row from the next, and the colour of the initial is enough
+                        // to give the eye something to land on while scrolling. Taken from the name, so an
+                        // artist is the same colour every time they appear.
+                        iconTint = if (tab == MusicTab.Artists) {
+                            avatarToneFor(group.label)
+                        } else {
+                            VayouTheme.colors.accent
+                        },
                     )
                 }
             }
@@ -190,6 +200,15 @@ internal fun GroupCard(
                             icon = tab.groupMark,
                             role = VayouArtworkRole.Hero,
                             shape = if (tab == MusicTab.Artists) CircleShape else VayouTheme.shapes.medium,
+                            // The tile stays the grey every other row has. What changes is the letter: an artist
+                            // has no cover to tell one row from the next, and the colour of the initial is enough
+                            // to give the eye something to land on while scrolling. Taken from the name, so an
+                            // artist is the same colour every time they appear.
+                            iconTint = if (tab == MusicTab.Artists) {
+                                avatarToneFor(group.label)
+                            } else {
+                                VayouTheme.colors.accent
+                            },
                         )
                     }
                 }
