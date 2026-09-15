@@ -13,6 +13,16 @@ import dev.vayou.core.ui.theme.VayouTheme
 object MediaListLayoutDefaults {
 
     /**
+     * How far the content of a screen stands from its edge.
+     *
+     * Its own value rather than a step of the spacing scale. A margin and a gap are two different
+     * questions that happened to share a number: every screen here was laid out on the scale's large
+     * step because that step was sixteen, and moving the margin would have widened every gap in the
+     * app along with it.
+     */
+    val ScreenMargin: Dp = 20.dp
+
+    /**
      * Asymmetric on purpose. The leading artwork sets the list's left margin, but a trailing button
      * centres a 24dp glyph inside a 36dp target -- that slack already reads as a gap, and matching
      * the left inset beside it leaves the icons floating too far from the edge.
@@ -21,7 +31,7 @@ object MediaListLayoutDefaults {
         @Composable
         @ReadOnlyComposable
         get() = PaddingValues(
-            start = VayouTheme.spacing.lg,
+            start = ScreenMargin,
             end = VayouTheme.spacing.sm,
             top = VayouTheme.spacing.sm,
             bottom = VayouTheme.spacing.sm,
@@ -40,17 +50,23 @@ object MediaListLayoutDefaults {
         )
 
     /**
+     * What a cell puts round itself, and half of what lies between two of them.
+     *
+     * The margin is not split down the middle. Twelve and eight are both on the four-dp grid where
+     * ten and ten are not, and the gutter they leave between two cells -- sixteen -- comes out
+     * narrower than the margin at the edge, which is the way round a page is usually set.
+     */
+    val GridCellInset: Dp = 8.dp
+
+    /**
      * What the grid's container insets itself by.
      *
-     * A row carries its whole 16dp margin itself; a cell carries half and the container the other
-     * half, because the gap *between* two cells is made of both their paddings. Without this the
-     * column of cards sits 8dp further left than the rows it replaced, and toggling the layout
+     * A row carries the whole margin itself; a cell carries eight of it and the container the
+     * remaining twelve, because the gap *between* two cells is made of both their paddings. Without
+     * this the column of cards sits short of the rows it replaced, and toggling the layout
      * slides everything sideways.
      */
-    val GridOuterInset: Dp
-        @Composable
-        @ReadOnlyComposable
-        get() = VayouTheme.spacing.sm
+    val GridOuterInset: Dp = ScreenMargin - GridCellInset
 
     /**
      * What a full-width header adds on top of [GridOuterInset] to stay where it was.
@@ -60,7 +76,7 @@ object MediaListLayoutDefaults {
      */
     @Composable
     @ReadOnlyComposable
-    fun headerInset(isGrid: Boolean): Dp = if (isGrid) 0.dp else VayouTheme.spacing.sm
+    fun headerInset(isGrid: Boolean): Dp = if (isGrid) 0.dp else GridOuterInset
 
     /**
      * A cell in the grid. Even, unlike a row: a card has no trailing button whose own slack stands
@@ -142,7 +158,7 @@ object MediaListLayoutDefaults {
     val GridItemPadding: PaddingValues
         @Composable
         @ReadOnlyComposable
-        get() = PaddingValues(VayouTheme.spacing.sm)
+        get() = PaddingValues(GridCellInset)
 
     /**
      * The same for a cell that is nothing but its picture.

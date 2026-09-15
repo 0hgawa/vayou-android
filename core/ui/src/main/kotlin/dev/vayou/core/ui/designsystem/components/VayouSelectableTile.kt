@@ -19,6 +19,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import dev.vayou.core.ui.designsystem.MediaListLayoutDefaults
 import dev.vayou.core.ui.theme.VayouTheme
 
 /**
@@ -72,7 +73,7 @@ fun VayouSelectableTile(
                         Modifier.border(BorderWidth, VayouTheme.colors.outlineVariant, shape)
                     },
                 )
-                .padding(horizontal = VayouTheme.spacing.lg),
+                .padding(horizontal = MediaListLayoutDefaults.ScreenMargin),
             contentAlignment = Alignment.Center,
         ) {
             val contentColor = when {

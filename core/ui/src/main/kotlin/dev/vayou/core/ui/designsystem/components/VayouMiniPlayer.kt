@@ -27,6 +27,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import dev.vayou.core.ui.designsystem.MediaListLayoutDefaults
 import dev.vayou.core.ui.theme.VayouTheme
 
 /**
@@ -71,7 +72,7 @@ fun VayouMiniPlayer(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable(onClick = onClick)
-                    .padding(start = VayouTheme.spacing.lg, end = VayouTheme.spacing.sm)
+                    .padding(start = MediaListLayoutDefaults.ScreenMargin, end = VayouTheme.spacing.sm)
                     .padding(vertical = VayouTheme.spacing.sm),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(VayouTheme.spacing.md),

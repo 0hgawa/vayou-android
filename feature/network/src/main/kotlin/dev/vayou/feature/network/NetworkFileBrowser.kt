@@ -162,7 +162,7 @@ private fun Breadcrumb(share: String, path: String, onSegmentClick: (Int) -> Uni
         modifier = Modifier
             .fillMaxWidth()
             .horizontalScroll(scrollState)
-            .padding(horizontal = VayouTheme.spacing.lg, vertical = VayouTheme.spacing.md),
+            .padding(horizontal = MediaListLayoutDefaults.ScreenMargin, vertical = VayouTheme.spacing.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Segment(text = share, isCurrent = segments.isEmpty()) { onSegmentClick(ShareRoot) }

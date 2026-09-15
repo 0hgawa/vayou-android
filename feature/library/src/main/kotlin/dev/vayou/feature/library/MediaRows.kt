@@ -254,7 +254,8 @@ internal fun RecentVideosRow(videos: List<Video>, isGrid: Boolean, onPlay: (Vide
         )
         LazyRow(
             contentPadding = PaddingValues(
-                horizontal = VayouTheme.spacing.lg - if (isGrid) MediaListLayoutDefaults.GridOuterInset else 0.dp,
+                horizontal = MediaListLayoutDefaults.ScreenMargin -
+                    if (isGrid) MediaListLayoutDefaults.GridOuterInset else 0.dp,
             ),
             horizontalArrangement = Arrangement.spacedBy(VayouTheme.spacing.sm),
         ) {

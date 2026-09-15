@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import dev.vayou.core.ui.designsystem.MediaListLayoutDefaults
 import dev.vayou.core.ui.theme.VayouTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -50,7 +51,8 @@ fun VayouTopAppBar(
         actions = actions,
         colors = colors,
         modifier = modifier,
-        contentPadding = PaddingValues(horizontal = 8.dp),
+        // Material lays its own eight inside this, so the title lands on the screen margin.
+        contentPadding = PaddingValues(horizontal = MediaListLayoutDefaults.ScreenMargin - TitleInset),
     )
 }
 
@@ -101,3 +103,11 @@ fun VayouTopAppBar(
         modifier = modifier,
     )
 }
+
+/**
+ * What Material already lays between the bar and its title.
+ *
+ * Taken off the bar's own padding so the title lands on the screen margin rather than sixteen dp
+ * past it -- the bar is the one thing here that is not free to start where it likes.
+ */
+private val TitleInset = 16.dp

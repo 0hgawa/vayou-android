@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import dev.vayou.core.ui.designsystem.MediaListLayoutDefaults
 import dev.vayou.core.ui.designsystem.VayouIcons
 import dev.vayou.core.ui.theme.VayouTheme
 
@@ -37,7 +38,7 @@ fun VayouListHeader(
     isAscending: Boolean? = null,
     onClick: (() -> Unit)? = null,
     /** The list's own margin. Zero where the host already insets the slot this lands in. */
-    outerInset: Dp = VayouTheme.spacing.sm,
+    outerInset: Dp = MediaListLayoutDefaults.GridOuterInset,
     trailing: (@Composable () -> Unit)? = null,
 ) {
     Row(
@@ -53,7 +54,7 @@ fun VayouListHeader(
                 .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
                 // Completes the caller's margin: the arrow -- or the first letter of a plain label
                 // -- lands on the left edge of the artwork in the rows below.
-                .padding(horizontal = VayouTheme.spacing.sm, vertical = InnerVertical),
+                .padding(horizontal = MediaListLayoutDefaults.GridCellInset, vertical = InnerVertical),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(VayouTheme.spacing.sm),
         ) {
