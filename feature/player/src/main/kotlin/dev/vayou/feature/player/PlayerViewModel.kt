@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.media3.common.MediaItem
@@ -256,7 +257,7 @@ class PlayerViewModel @Inject constructor(
                     //
                     // Never for a channel. A broadcast has no frame to pull without opening the
                     // stream a second time, over the network, to draw a picture nobody asked for.
-                    .setArtworkUri(Uri.parse(uri).takeUnless { isLive })
+                    .setArtworkUri(uri.toUri().takeUnless { isLive })
                     .setDurationMs(durationMs)
                     .build(),
             )

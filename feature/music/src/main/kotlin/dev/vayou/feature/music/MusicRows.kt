@@ -12,6 +12,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -76,15 +77,7 @@ internal fun GroupRow(
                         icon = if (group.key == SmartPlaylist.Favourites) VayouIcons.StarFilled else tab.groupMark,
                         // Round for a person, square for a thing.
                         shape = if (tab == MusicTab.Artists) CircleShape else VayouTheme.shapes.medium,
-                        // The tile stays the grey every other row has. What changes is the letter: an artist
-                        // has no cover to tell one row from the next, and the colour of the initial is enough
-                        // to give the eye something to land on while scrolling. Taken from the name, so an
-                        // artist is the same colour every time they appear.
-                        iconTint = if (tab == MusicTab.Artists) {
-                            avatarToneFor(group.label)
-                        } else {
-                            VayouTheme.colors.accent
-                        },
+                        iconTint = groupMarkTint(tab, group.label),
                     )
                 }
             }
@@ -200,15 +193,7 @@ internal fun GroupCard(
                             icon = tab.groupMark,
                             role = VayouArtworkRole.Hero,
                             shape = if (tab == MusicTab.Artists) CircleShape else VayouTheme.shapes.medium,
-                            // The tile stays the grey every other row has. What changes is the letter: an artist
-                            // has no cover to tell one row from the next, and the colour of the initial is enough
-                            // to give the eye something to land on while scrolling. Taken from the name, so an
-                            // artist is the same colour every time they appear.
-                            iconTint = if (tab == MusicTab.Artists) {
-                                avatarToneFor(group.label)
-                            } else {
-                                VayouTheme.colors.accent
-                            },
+                            iconTint = groupMarkTint(tab, group.label),
                         )
                     }
                 }
@@ -249,3 +234,17 @@ private val MusicTab.groupMark: ImageVector
  * says less than a silhouette does.
  */
 internal fun String.initial(): String? = firstOrNull { it.isLetterOrDigit() }?.uppercase()
+
+/**
+ * The colour the mark on a group’s tile takes.
+ *
+ * The tile stays the grey every other row has. What changes is the letter: an artist has no cover
+ * to tell one row from the next, and the colour of the initial is enough to give the eye something
+ * to land on while scrolling. Taken from the name, so an artist is the same colour every time they
+ * appear.
+ *
+ * Every other tab is showing a thing rather than a person, and a thing keeps the accent.
+ */
+@Composable
+private fun groupMarkTint(tab: MusicTab, label: String): Color =
+    if (tab == MusicTab.Artists) avatarToneFor(label) else VayouTheme.colors.accent
