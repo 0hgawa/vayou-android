@@ -13,14 +13,13 @@ android {
         // every phone that already has this one. 58 is what the store hands out; 59, 60 and 61 are
         // gone, because the store spends a number when a bundle is uploaded and not when one is
         // released, and neither discarding a draft nor withdrawing one from review hands it back.
-        // 62 is the first that got out.
-        versionCode = 63
-        // 0.3.0 rather than the 0.2.1 that was waiting here. That number was set aside for a
-        // correction over 0.2.0 -- which went out through the store on 30/08 and is what is on
-        // phones -- and no bundle was ever uploaded carrying it, so it is free to move. What
-        // followed is not a correction: the folder, the tabs, the margin every screen measures
-        // from and the cast key are all drawn differently, and a phone that updates gets an app
-        // it has to look at twice.
+        // 62 is the first that got out, and 63 is what production is serving now -- read off the
+        // console rather than off this file, which had 63 down as still unspent and was wrong.
+        versionCode = 64
+        // 0.3.0 rather than the 0.2.2 that would follow what is on phones. 0.2.1 was a correction
+        // and this is not one: the folder, the tabs, the margin every screen measures from and the
+        // cast key are all drawn differently, and a phone that updates gets an app it has to look
+        // at twice.
         versionName = "0.3.0"
     }
 
