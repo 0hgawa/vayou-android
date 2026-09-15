@@ -431,7 +431,7 @@ private fun CastCover(room: String, modifier: Modifier = Modifier) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Icon(
-            imageVector = VayouIcons.CastConnected,
+            imageVector = VayouIcons.Cast,
             contentDescription = null,
             tint = VayouTheme.colors.onSurfaceVariant,
             modifier = Modifier.size(CastGlyphSize),

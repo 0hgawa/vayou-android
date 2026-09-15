@@ -42,7 +42,7 @@ internal fun CheckedRow(
         maxLines = 2,
         leading = {
             if (isSelected) {
-                VayouSheetRowIcon(VayouIcons.Check, tint = VayouTheme.colors.accent)
+                VayouSheetRowIcon(VayouIcons.Check, tint = VayouTheme.colors.onSurface)
             } else {
                 Spacer(modifier = Modifier.size(VayouTheme.iconSize.md))
             }

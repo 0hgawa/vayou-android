@@ -253,7 +253,7 @@ internal fun FilterSheetRow(text: String, isSelected: Boolean, onClick: () -> Un
             Icon(
                 imageVector = VayouIcons.Check,
                 contentDescription = null,
-                tint = VayouTheme.colors.accent,
+                tint = VayouTheme.colors.onSurface,
                 modifier = Modifier.size(VayouTheme.iconSize.sm),
             )
         }

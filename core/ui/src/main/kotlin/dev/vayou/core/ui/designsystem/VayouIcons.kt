@@ -33,32 +33,6 @@ object VayouIcons {
     }
 
     /**
-     * [Cast] turned inside out: the same waves, cut out of a filled plate.
-     *
-     * Not a fatter version of the outline. Every other pair in this set says "on" by filling the
-     * glyph, but a cast wave has nothing to fill -- it is three arcs and a dot, and thickening them
-     * gives a smear that reads as a worse drawing rather than as a state. Inverting is the move the
-     * shape allows: the plate says on, and the waves stay exactly the waves.
-     *
-     * One path under the even-odd rule, which is what makes the waves holes rather than more ink.
-     * They are scaled to seven tenths about the middle so the plate keeps a margin around them.
-     */
-    val CastConnected: ImageVector by lazy(LazyThreadSafetyMode.NONE) {
-        vector(
-            "M72,16H184A56,56,0,0,1,240,72V184A56,56,0,0,1,184,240H72A56,56,0,0,1,16,184V72" +
-                "A56,56,0,0,1,72,16Z" +
-                "M195.2,172.8a5.6,5.6,0,0,1-11.2,0c0-55.58-45.22-100.8-100.8-100.8a5.6,5.6,0,0,1,0-11.2" +
-                "C144.95,60.8,195.2,111.05,195.2,172.8Z" +
-                "M83.2,111.2a5.6,5.6,0,0,0,0,11.2,50.46,50.46,0,0,1,50.4,50.4,5.6,5.6,0,0,0,11.2,0" +
-                "A61.67,61.67,0,0,0,83.2,111.2Z" +
-                "M86,161.6a8.4,8.4,0,1,0,8.4,8.4A8.4,8.4,0,0,0,86,161.6Z",
-            name = "CastConnected",
-            viewport = PhosphorGrid,
-            isEvenOdd = true,
-        )
-    }
-
-    /**
      * The filled transport trio, for the player's own controls. The outlined [Pause] above is for
      * rows and menus, where a hollow glyph sits at the same weight as the text beside it. Under the
      * thumb it reads as an unfilled shape rather than a button, and Play only ships filled -- an

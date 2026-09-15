@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -21,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -43,7 +45,7 @@ import kotlinx.coroutines.delay
 /**
  * The cast key.
  *
- * Filled once a television is playing, so the bar says where the sound is going without being
+ * Lit once a television is playing, so the bar says where the sound is going without being
  * opened. Android's own output switcher offers the same routes from the volume keys; this is the
  * one inside the app, for whoever is looking at the player rather than at the system.
  *
@@ -66,16 +68,39 @@ fun CastButton(modifier: Modifier = Modifier, onVideo: Boolean = false) {
 
     val glyph: @Composable () -> Unit = {
         Icon(
-            imageVector = if (route == null) VayouIcons.Cast else VayouIcons.CastConnected,
+            // One glyph in both states, and never a second shape for the second state. The filled
+            // variant the icon set offers was not a variation at all but a solid rounded
+            // square with the waves cut out of it: on a white bar, a black block where every other
+            // button is a line, and a jump in weight nothing else here makes.
+            //
+            // Android's own cast icon can fill on connecting because it has a screen in it to fill.
+            // This one is the waves alone, which is why filling it had to invent a box.
+            imageVector = VayouIcons.Cast,
             contentDescription = stringResource(R.string.cast),
+            // Over a film nothing changes: the key sits on a disc of its own there, and the disc
+            // is already the mark. On the bar the glyph turns over with the plate under it, so
+            // the two are read as one key rather than as a key that changed colour.
+            tint = if (route == null || onVideo) LocalContentColor.current else VayouTheme.colors.inverseOnSurface,
             modifier = Modifier.size(VayouTheme.iconSize.md),
         )
     }
 
     if (onVideo) {
+        // Over a film the key already stands on a disc of its own, which is what carries it against
+        // a picture. A second plate under that would be a disc on a disc.
         PlayerButton(modifier = modifier, onClick = { isChooserOpen = true }, content = glyph)
     } else {
-        VayouIconButton(modifier = modifier, onClick = { isChooserOpen = true }, content = glyph)
+        VayouIconButton(
+            modifier = modifier,
+            onClick = { isChooserOpen = true },
+            // Turned over while a television has it: a dark plate with a light key on it in the
+            // light theme, and the other way round in the dark one. A state is easier to read as
+            // a shape that fills than as a colour, and a colour would have to say which state it
+            // is -- amber here would be the fourth thing wearing it, after night mode, the sleep
+            // timer and background play.
+            containerColor = if (route == null) Color.Transparent else VayouTheme.colors.inverseSurface,
+            content = glyph,
+        )
     }
 
     if (isChooserOpen) {
@@ -240,12 +265,14 @@ private fun CastConnected(route: MediaRouter.RouteInfo, onDismiss: () -> Unit) {
         },
         dismissButton = { VayouCancelButton(onClick = onDismiss) },
     ) {
-        DeviceRow(name = route.name, tint = VayouTheme.colors.accent, onClick = null)
+        // Full ink where a device you could still pick is drawn in the variant, which is how
+        // the rest of the app separates the chosen thing from the ones around it.
+        DeviceRow(name = route.name, tint = VayouTheme.colors.onSurface, onClick = null)
     }
 }
 
 @Composable
-private fun DeviceRow(name: String, tint: androidx.compose.ui.graphics.Color? = null, onClick: (() -> Unit)?) {
+private fun DeviceRow(name: String, tint: Color? = null, onClick: (() -> Unit)?) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
