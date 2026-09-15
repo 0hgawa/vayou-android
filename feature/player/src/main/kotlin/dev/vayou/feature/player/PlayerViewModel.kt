@@ -533,6 +533,10 @@ class PlayerViewModel @Inject constructor(
      * menu and the settings list both set. The player used to carry a second way of saying it -- a
      * way out that kept this film playing, just this once -- and nothing in the menu said which of
      * the two was in force.
+     *
+     * A television is not that question. It is asked of the router rather than of a preference,
+     * because there is nothing to prefer: what a room is playing is not ended by leaving the screen
+     * that started it.
      */
     fun stopPlayback() {
         // Emptied, not merely paused. The service outlives this screen, and a film left loaded in
@@ -541,7 +545,17 @@ class PlayerViewModel @Inject constructor(
         //
         // The position is already written: the caller does it first, or reopening would find a film
         // that had never started.
-        if (!preferencesRepository.playerPreferences.value.autoBackgroundPlay) {
+        //
+        // Never while a television has it. That is not the same question as the one below and it is
+        // not a question at all: a film sent to a room goes on playing there, and leaving the screen
+        // that sent it is leaving a screen, not ending a film. Emptying the session here reached
+        // across and stopped the television -- and then the bar that leads back had nothing to show,
+        // so the only way to the film was to open it again, which starts it over.
+        //
+        // The switch below is about this phone: whether the sound carries on out of the speaker in a
+        // pocket. It had been answering both, and the receiver is the one it had no business
+        // answering for.
+        if (!isCasting() && !preferencesRepository.playerPreferences.value.autoBackgroundPlay) {
             controller?.run {
                 clearMediaItems()
                 stop()
