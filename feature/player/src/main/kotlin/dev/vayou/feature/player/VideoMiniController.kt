@@ -68,7 +68,15 @@ fun VideoMiniController(
     var progress by remember { mutableFloatStateOf(0f) }
 
     LaunchedEffect(controller) {
-        val player = controller ?: return@LaunchedEffect
+        val player = controller
+        if (player == null) {
+            // Forgotten along with the connection, not merely left unread. Returning with the last
+            // reading still standing kept the bar on screen over a session that had gone: it named
+            // a film, offered a pause that reached nothing, and led back to what was no longer
+            // playing.
+            uri = null
+            return@LaunchedEffect
+        }
         // Polled rather than listened to: the position moves without an event, and this bar is a
         // progress line and a play button -- everything on it changes with the clock.
         while (true) {
