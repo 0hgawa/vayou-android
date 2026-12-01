@@ -6,6 +6,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import dev.vayou.core.ui.designsystem.components.OverflowButtonWidth
 import dev.vayou.core.ui.designsystem.components.VayouSheetDefaults
 import dev.vayou.core.ui.theme.VayouTheme
 
@@ -23,16 +24,25 @@ object MediaListLayoutDefaults {
     val ScreenMargin: Dp = 20.dp
 
     /**
-     * Asymmetric on purpose. The leading artwork sets the list's left margin, but a trailing button
-     * centres a 24dp glyph inside a 36dp target -- that slack already reads as a gap, and matching
-     * the left inset beside it leaves the icons floating too far from the edge.
+     * The column every trailing button on a screen is centred on, measured from the right edge.
+     *
+     * It is where the top bar puts its own buttons -- its four dp of padding, the four Material lays
+     * outside its actions, and half a 48dp button -- and the bar is the one row that cannot move. The
+     * grid toggle above a list and the dots on each row used to sit on margins of their own, 36 and
+     * 26 dp in, so three buttons stacked under each other stood in three different columns.
+     */
+    val TrailingActionCentre: Dp = 32.dp
+
+    /**
+     * Asymmetric on purpose. The leading artwork sets the list's left margin; the right one is
+     * whatever puts the row's dots on [TrailingActionCentre], under the buttons in the bar.
      */
     val ListItemPadding: PaddingValues
         @Composable
         @ReadOnlyComposable
         get() = PaddingValues(
             start = ScreenMargin,
-            end = VayouTheme.spacing.sm,
+            end = TrailingActionCentre - OverflowButtonWidth / 2,
             top = VayouTheme.spacing.sm,
             bottom = VayouTheme.spacing.sm,
         )

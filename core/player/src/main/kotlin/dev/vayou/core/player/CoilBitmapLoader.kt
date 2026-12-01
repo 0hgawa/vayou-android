@@ -4,6 +4,9 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
+import android.graphics.LinearGradient
+import android.graphics.Paint
+import android.graphics.Shader
 import android.net.Uri
 import androidx.annotation.OptIn
 import androidx.core.content.res.ResourcesCompat
@@ -76,45 +79,38 @@ class CoilBitmapLoader(
     }
 
     /**
-     * The app's own mark, for a track that has no picture at all.
+     * Two music notes on a dark graphite plate, for a track that has no picture at all.
      *
-     * Without it the system's panel has nothing to take its colours from and comes up as a
+     * Without a picture the system's panel has nothing to take its colours from and comes up as a
      * colourless plate -- the "transparent" one -- while every other player on the phone shows
-     * something. A mark is not a cover and does not pretend to be: it says which app is playing,
-     * which is the honest answer when the file carries no picture.
+     * something. The notes are not a cover and do not pretend to be: they say "music, no picture".
+     * The app's own mark used to stand here, and read as a cover that was not one.
+     *
+     * The plate is opaque on purpose: the panel lays the picture on black, so any transparency
+     * only comes out as a flatter black. A soft diagonal fade gives it depth instead.
      *
      * Drawn once and kept: it is the same picture for every track that lacks one, and the panel
      * asks again on each change of track.
      */
     private val mark: Bitmap by lazy {
-        // The mark's monochrome drawing, which is the one made to be recoloured: a single path, no
-        // colour of its own. The coloured mark cannot serve here -- it is an amber tile with a white
-        // triangle painted inside, so a tint paints the triangle too and the whole thing comes out
-        // as a block.
-        //
-        // Looked up by name because it belongs to the design system module, which a service this
-        // low does not depend on and should not start depending on for one drawing. Falls back to
-        // the launcher icon whole if the name ever changes.
-        val id = context.resources.getIdentifier(MonochromeMark, "drawable", context.packageName)
-        val glyph = if (id != 0) ResourcesCompat.getDrawable(context.resources, id, context.theme) else null
         createBitmap(MarkSize, MarkSize).also { bitmap ->
             val canvas = Canvas(bitmap)
-            if (glyph == null) {
-                context.packageManager.getApplicationIcon(context.applicationInfo).apply {
-                    setBounds(0, 0, MarkSize, MarkSize)
-                    draw(canvas)
-                }
-                return@also
-            }
-            canvas.drawColor(PlateColour)
-            glyph.setTint(MarkColour)
-            // Drawn larger than the plate on purpose, so that the mark inside it lands at the size
-            // wanted. What is pushed past the edges is the drawable's own air, and the canvas
-            // clips it away.
-            val span = (MarkSize * MarkFraction / MarkWithinDrawable).toInt()
+            val size = MarkSize.toFloat()
+            canvas.drawRect(
+                0f, 0f, size, size,
+                Paint().apply {
+                    shader = LinearGradient(0f, 0f, size, size, PlateLight, PlateDark, Shader.TileMode.CLAMP)
+                },
+            )
+            val notes = ResourcesCompat.getDrawable(context.resources, R.drawable.ic_music_note_mark, null)
+                ?: return@also
+            notes.setTint(NotesColour)
+            // The notes fill most of their own square (rows 32 to 480 of 512); the square is sized
+            // so the notes themselves cover [MarkFraction] of the plate.
+            val span = (MarkSize * MarkFraction / NotesWithinDrawable).toInt()
             val offset = (MarkSize - span) / 2
-            glyph.setBounds(offset, offset, offset + span, offset + span)
-            glyph.draw(canvas)
+            notes.setBounds(offset, offset, offset + span, offset + span)
+            notes.draw(canvas)
         }
     }
 
@@ -153,28 +149,16 @@ class CoilBitmapLoader(
 /** Square, and large enough for the lock screen, which draws it biggest. */
 private const val MarkSize = 512
 
-/** The drawing the launcher uses for a themed icon: the mark as one path, with no colour of its own. */
-private const val MonochromeMark = "vayou_mark_monochrome"
+/** The plate fades from graphite at the top left to near black at the bottom right. */
+private const val PlateLight = 0xFF34343A.toInt()
 
-/** A pale plate with the mark a few steps darker on it -- legible at the size a panel draws, and
- *  quiet enough not to be mistaken for a cover. */
-private const val PlateColour = 0xFFEDEDED.toInt()
+private const val PlateDark = 0xFF141416.toInt()
 
-private const val MarkColour = 0xFF6B6B6B.toInt()
+/** White, a touch softened, so the notes sit on the plate rather than glare off it. */
+private const val NotesColour = 0xE6FFFFFF.toInt()
 
-/** How much of the plate the mark itself covers, edge to edge of its own drawing. */
-private const val MarkFraction = 0.60f
+/** How much of the plate the notes themselves cover, top to bottom. */
+private const val MarkFraction = 0.46f
 
-/**
- * How much of [MonochromeMark]'s own square its drawing actually fills.
- *
- * The vector scales itself to 0.4446 and its path spans 944 of a 1024 viewport, so four tenths of
- * what it hands over is the mark and the rest is air. That scale is the adaptive icon's safe zone
- * -- the circle a launcher may crop a foreground to -- and it means nothing on a plate nobody
- * crops. Divided back out here rather than taken out there, because there is where the launcher
- * still needs it.
- *
- * Left as a number because the drawing is ours and is not going to move on its own. If it ever
- * does, this is the line that has to move with it.
- */
-private const val MarkWithinDrawable = 0.41f
+/** How much of its own square the drawing fills (`ic_music_note_mark`: rows 32 to 480 of 512). */
+private const val NotesWithinDrawable = 0.875f

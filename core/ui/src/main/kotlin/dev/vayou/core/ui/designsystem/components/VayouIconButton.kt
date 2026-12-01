@@ -98,4 +98,5 @@ fun VayouOverflowButton(
     }
 }
 
-private val OverflowButtonWidth = 36.dp
+/** Also what the list rows reserve on their right, to put the dots under the bar's buttons. */
+internal val OverflowButtonWidth = 36.dp

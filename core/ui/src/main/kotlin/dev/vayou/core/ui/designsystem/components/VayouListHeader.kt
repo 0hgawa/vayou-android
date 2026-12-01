@@ -2,8 +2,10 @@ package dev.vayou.core.ui.designsystem.components
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
@@ -76,7 +78,16 @@ fun VayouListHeader(
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        trailing?.invoke()
+        // The list's margin leaves the action 12dp in, a column of its own; nudged out onto the
+        // column the bar's buttons stand on. The same in a grid, whose container supplies those 12dp.
+        trailing?.let {
+            Box(
+                modifier = Modifier.offset(
+                    x = MediaListLayoutDefaults.GridOuterInset + VayouIconButtonSize / 2 -
+                        MediaListLayoutDefaults.TrailingActionCentre,
+                ),
+            ) { it() }
+        }
     }
 }
 
