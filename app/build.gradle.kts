@@ -15,12 +15,15 @@ android {
         // released, and neither discarding a draft nor withdrawing one from review hands it back.
         // 62 is the first that got out, and 63 is what production is serving now -- read off the
         // console rather than off this file, which had 63 down as still unspent and was wrong.
-        versionCode = 64
+        // 64 is 0.3.0, in production.
+        versionCode = 65
         // 0.3.0 rather than the 0.2.2 that would follow what is on phones. 0.2.1 was a correction
         // and this is not one: the folder, the tabs, the margin every screen measures from and the
         // cast key are all drawn differently, and a phone that updates gets an app it has to look
         // at twice.
-        versionName = "0.3.0"
+        // 0.3.1: the audio player grows out of the bar, and pictures are decoded at the size
+        // they are drawn.
+        versionName = "0.3.1"
     }
 
     buildTypes {
