@@ -3,7 +3,6 @@ package dev.vayou.core.imageloader
 import android.content.ContentResolver
 import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Build
@@ -63,7 +62,9 @@ class AudioArtworkFetcher(private val context: Context, private val uri: Uri, pr
         val retriever = MediaMetadataRetriever()
         try {
             retriever.setDataSource(context, uri)
-            retriever.embeddedPicture?.let { BitmapFactory.decodeByteArray(it, 0, it.size) }
+            val width = options.size.width.pxOrElse { DefaultSize }
+            val height = options.size.height.pxOrElse { DefaultSize }
+            retriever.embeddedPicture?.let { bytes -> decodeSampled(bytes) { _, _ -> width to height } }
         } finally {
             retriever.release()
         }

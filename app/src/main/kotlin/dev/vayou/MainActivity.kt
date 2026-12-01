@@ -8,7 +8,11 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -30,7 +34,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -54,8 +62,9 @@ import dev.vayou.core.ui.theme.VayouDynamicColor
 import dev.vayou.core.ui.theme.VayouTheme
 import dev.vayou.feature.library.LibraryScreen
 import dev.vayou.feature.music.MusicMiniController
-import dev.vayou.feature.music.MusicPlayerActivity
+import dev.vayou.feature.music.MusicPlayerSheet
 import dev.vayou.feature.music.MusicScreen
+import dev.vayou.feature.music.rememberMusicPlayerSheetState
 import dev.vayou.feature.network.NetworkScreen
 import dev.vayou.feature.player.PlayerActivity
 import dev.vayou.feature.player.VideoMiniController
@@ -136,12 +145,6 @@ class MainActivity : FragmentActivity() {
                                 ),
                             )
                         },
-                        onPlaySong = { uri, queue ->
-                            startActivity(MusicPlayerActivity.intentFor(this, uri, queue))
-                        },
-                        onPlayNetworkTrack = { uri, title ->
-                            startActivity(MusicPlayerActivity.streamIntent(this, uri, title))
-                        },
                     )
                 }
             }
@@ -157,9 +160,6 @@ private fun VayouApp(
      *  the bar below binds to the session at all. */
     isBackgroundPlay: Boolean,
     onPlayVideo: (PlaybackTarget) -> Unit,
-    onPlaySong: (uri: String, queue: List<String>) -> Unit,
-    /** A track on a share: an address and a name, which is all the library knows about it. */
-    onPlayNetworkTrack: (uri: String, title: String) -> Unit,
 ) {
     // Whether the system has answered at all, which is not the same as having said no. A first
     // composition has no permission and no refusal either, and a screen that reads the first for
@@ -200,6 +200,14 @@ private fun VayouApp(
     // sentence in half.
     val messages = rememberVayouMessages()
 
+    // The audio player, collapsed into the bar above the navigation and opened over the whole app.
+    // One state for both ends, so a tap on a song, a tap on the bar and a drag on it all move the
+    // same thing.
+    val musicSheet = rememberMusicPlayerSheetState()
+    val screenHeightPx = LocalWindowInfo.current.containerSize.height.toFloat()
+    val liftFromBar = rememberDraggableState { delta -> musicSheet.dragBy(-delta, screenHeightPx) }
+
+    Box(modifier = Modifier.fillMaxSize()) {
     Row(modifier = Modifier.fillMaxSize()) {
         if (useRail) {
             VayouNavRail(items = items, selectedIndex = destination.ordinal, onItemSelected = onSelect)
@@ -239,7 +247,24 @@ private fun VayouApp(
                             )
                         },
                     )
-                    MusicMiniController()
+                    MusicMiniController(
+                        onExpand = musicSheet::expand,
+                        onArtworkPlaced = { musicSheet.barArtworkBounds = it },
+                        modifier = Modifier
+                            // Where the player grows from and shrinks back to; nothing while the
+                            // bar is not showing, so the player then rises from the foot instead.
+                            .onGloballyPositioned { bar ->
+                                musicSheet.barBounds = bar.boundsInRoot().takeIf { bar.size.height > 0 }
+                            }
+                            // Hidden while the player is open at all: the player draws this bar's
+                            // face itself, in this place, and grows from it.
+                            .graphicsLayer { alpha = if (musicSheet.fraction > 0f) 0f else 1f }
+                            .draggable(
+                                state = liftFromBar,
+                                orientation = Orientation.Vertical,
+                                onDragStopped = { velocity -> musicSheet.settle(velocity) },
+                            ),
+                    )
                     if (!useRail) {
                         VayouNavBar(items = items, selectedIndex = destination.ordinal, onItemSelected = onSelect)
                     }
@@ -257,7 +282,7 @@ private fun VayouApp(
                             },
                         )
                         TopLevelDestination.Audio -> MusicScreen(
-                            onPlaySong = { song, queue -> onPlaySong(song.uriString, queue.map { it.uriString }) },
+                            onPlaySong = { song, queue -> musicSheet.play(song.uriString, queue.map { it.uriString }) },
                         )
                         TopLevelDestination.Network -> NetworkScreen(
                             onPlay = { uri, title, subtitles ->
@@ -277,7 +302,7 @@ private fun VayouApp(
                                     ),
                                 )
                             },
-                            onPlayAudio = onPlayNetworkTrack,
+                            onPlayAudio = musicSheet::playStream,
                             onBackAtRoot = { destination = TopLevelDestination.Video },
                         )
                         TopLevelDestination.Settings -> SettingsScreen()
@@ -285,6 +310,9 @@ private fun VayouApp(
                 }
             }
         }
+    }
+    // Over the navigation and the bar it unfolds from, so the open player is the whole screen.
+    MusicPlayerSheet(state = musicSheet)
     }
 }
 

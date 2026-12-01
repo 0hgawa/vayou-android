@@ -38,9 +38,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -93,12 +96,21 @@ fun NowPlayingScreen(
     favourite: @Composable () -> Unit = {},
     /** The words of what is playing, or null for a track that has none. */
     lyrics: Lyrics? = null,
+    /** On the cover, so a host can hide it while it draws the cover travelling itself. */
+    coverModifier: Modifier = Modifier,
+    /** Where the cover is laid out, and null once it is not -- the words took its place. */
+    onCoverPlaced: (LayoutCoordinates?) -> Unit = {},
+    /** The picture the cover shows. */
+    onCoverChange: (Any?) -> Unit = {},
 ) {
     // The screen is dressed by whatever is playing. It reads the cover the content decided to show
     // rather than resolving the artwork twice -- the metadata listeners live one level down.
     var artwork by remember { mutableStateOf<Any?>(null) }
     val surface = VayouTheme.colors.surface
-    val tint = rememberArtworkTint(model = artwork, fallback = surface)
+    // On a light theme the cover's colour is taken most of the way to the surface: a cover's dominant
+    // hue is usually deep, and the keys across the top are drawn in the theme's dark ink.
+    val coverTint = rememberArtworkTint(model = artwork, fallback = surface)
+    val tint = if (surface.luminance() > LightSurfaceLuminance) lerp(coverTint, surface, LightTintBlend) else coverTint
 
     // Split by the shape of the window rather than by the orientation flag: a tall window on a
     // foldable or in split screen wants the stacked layout even when the device calls itself
@@ -146,7 +158,12 @@ fun NowPlayingScreen(
             player = player,
             preferences = preferences,
             onSavePreferences = onSavePreferences,
-            onArtworkChange = { artwork = it },
+            onArtworkChange = {
+                artwork = it
+                onCoverChange(it)
+            },
+            coverModifier = coverModifier,
+            onCoverPlaced = onCoverPlaced,
             favourite = favourite,
             lyrics = lyrics,
             onBack = onBack,
@@ -162,6 +179,8 @@ private fun NowPlaying(
     preferences: PlayerPreferences,
     onSavePreferences: (PlayerPreferences.() -> PlayerPreferences) -> Unit,
     onArtworkChange: (Any?) -> Unit,
+    coverModifier: Modifier,
+    onCoverPlaced: (LayoutCoordinates?) -> Unit,
     favourite: @Composable () -> Unit,
     lyrics: Lyrics?,
     onBack: () -> Unit,
@@ -307,7 +326,8 @@ private fun NowPlaying(
             } else {
                 // Bounded by the short side, not the long one: sized from the width, the square
                 // would be taller than the window and lose its bottom.
-                Cover(face.cover, Modifier.fillMaxHeight())
+                Cover(face.cover, Modifier.fillMaxHeight().then(coverModifier).onGloballyPositioned(onCoverPlaced))
+                DisposableEffect(Unit) { onDispose { onCoverPlaced(null) } }
             }
             Column(modifier = Modifier.weight(1f)) {
                 // The keys that run across the top of a tall window, at the head of this column
@@ -338,7 +358,7 @@ private fun NowPlaying(
             ) {
                 // Off the top of the screen, and by a share of what is spare rather than a
                 // fixed gap: pinned under the chevron the square sat against the bar on a tall
-                // phone and in the middle of a short one. A third above and two thirds below
+                // phone and in the middle of a short one. A small share above and the rest below
                 // keeps it high enough to be the subject and low enough not to touch the bar.
                 // With the words open the name goes above them, where it names what is being
                 // read; with the cover it stays under the square, where it names what is being
@@ -359,8 +379,11 @@ private fun NowPlaying(
                         artwork = face.cover,
                         modifier = Modifier
                             .fillMaxWidth(CoverWidthFraction)
-                            .align(Alignment.CenterHorizontally),
+                            .align(Alignment.CenterHorizontally)
+                            .then(coverModifier)
+                            .onGloballyPositioned(onCoverPlaced),
                     )
+                    DisposableEffect(Unit) { onDispose { onCoverPlaced(null) } }
                     Spacer(modifier = Modifier.weight(1f))
                     TrackLine(face, favourite)
                 }
@@ -642,28 +665,19 @@ private fun Transport(
                         modifier = Modifier.size(VayouTheme.iconSize.lg),
                     )
                 }
-                // The one control on the screen wearing a disc at all, which is where its weight
-                // comes from -- not from how loudly the disc is painted. At full strength it was a
-                // solid white plate in the dark theme, the lightest object on a screen built so the
-                // artwork dominates it; held back to a fraction of the same ink it still reads as a
-                // target. The film player's controls have carried that weight all along.
-                //
-                // Tied to onSurface rather than to white, so the light theme gets a pale grey disc
-                // with dark ink from the same line.
+                // No disc: every fill tried for one fought the cover's tint behind it -- a share of
+                // the ink came out a muddy grey on the light theme, the accent shouted. Its weight
+                // comes from size instead, the glyph well above the skips', on the same wide target.
                 Box(
                     modifier = Modifier
                         .size(PlayerButtonSize.Primary)
                         .clip(CircleShape)
-                        .background(VayouTheme.colors.onSurface.copy(alpha = TrackAlpha))
                         .clickable { if (isPlaying) player.pause() else player.play() },
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
                         imageVector = if (isPlaying) VayouIcons.PauseFilled else VayouIcons.Play,
                         contentDescription = stringResource(if (isPlaying) R.string.pause else R.string.play),
-                        // Full strength as the disc steps back: the glyph was cut out of it in the
-                        // surface colour, and there is no longer enough ink there to cut anything
-                        // out of.
                         tint = VayouTheme.colors.onSurface,
                         modifier = Modifier.size(PlayGlyph),
                     )
@@ -793,17 +807,21 @@ private fun ControlButton(
  * gives up sideways it loses twice over in height. What it keeps is the column's own margin, which
  * is what stops the cover reading as a picture pasted over the screen rather than one laid on it.
  */
-private const val CoverWidthFraction = 0.96f
+private const val CoverWidthFraction = 1f
 
 private const val GradientMidpoint = 0.55f
 
 private const val GradientMidBlend = 0.75f
 
+/** Above this the surface is a light theme's, and the cover's colour is softened to sit under dark ink. */
+private const val LightSurfaceLuminance = 0.5f
+
+/** How far toward a light surface the cover's colour is taken: enough that the top keys stay legible. */
+private const val LightTintBlend = 0.6f
+
 private const val TickMs = 500L
 
-/** How much ink the two surfaces drawn *in* onSurface take: the unplayed track, and the disc under
- *  the play key. One constant and not two spellings of a number, which are two values waiting to
- *  drift apart. */
+/** How much ink the unplayed part of the seek bar takes. */
 private const val TrackAlpha = 0.3f
 
 /**
@@ -825,15 +843,15 @@ private val ButtonRowPadding = 12.dp
 
 private val WideGap = 32.dp
 
-private val PlayGlyph = 32.dp
+private val PlayGlyph = 48.dp
 
 private val CastGlyphSize = 56.dp
 
 /**
  * What is left over above the cover, against the one below it.
  *
- * Around a quarter above and three quarters below. Pinned to the top the square sat against the
+ * About a tenth above and the rest below. Pinned to the top the square sat against the
  * bar; halfway down it drifted into the middle and the words under it lost their place. This is the
  * setting that keeps it clear of the chevron and still reads as the top half of the screen.
  */
-private const val CoverHeadroom = 0.35f
+private const val CoverHeadroom = 0.1f

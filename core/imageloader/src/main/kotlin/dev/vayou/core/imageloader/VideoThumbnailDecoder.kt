@@ -67,7 +67,16 @@ class VideoThumbnailDecoder(
 
             if (cacheIsSufficient) {
                 val dstSize = computeDstSize(cachedWidth, cachedHeight)
-                val sampledBitmap = file.inputStream().use { BitmapFactory.decodeStream(it) }
+                val sampling = BitmapFactory.Options().apply {
+                    inSampleSize = sampleSize(
+                        cachedWidth,
+                        cachedHeight,
+                        dstSize.width.pxOrElse { cachedWidth },
+                        dstSize.height.pxOrElse { cachedHeight },
+                    )
+                }
+                val sampledBitmap = file.inputStream().use { BitmapFactory.decodeStream(it, null, sampling) }
+                    ?: error("Unreadable cached thumbnail.")
                 val normalizedBitmap = normalizeBitmap(
                     inBitmap = sampledBitmap,
                     srcWidth = cachedWidth,
@@ -95,7 +104,7 @@ class VideoThumbnailDecoder(
 
                 val embeddedPicture = nativeRetriever.embeddedPicture ?: ffmpegRetriever.getEmbeddedPicture()
                 val embeddedPictureBitmap = embeddedPicture?.let { pictureBytes ->
-                    BitmapFactory.decodeByteArray(pictureBytes, 0, pictureBytes.size)
+                    decodeSampled(pictureBytes) { width, height -> computeDstSize(width, height).px(width, height) }
                 }
 
                 if (embeddedPictureBitmap != null) return@use embeddedPictureBitmap
@@ -104,21 +113,26 @@ class VideoThumbnailDecoder(
                     .extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)
                     ?.toLongOrNull() ?: 0L
 
+                // The frame at the size it will be drawn, not at the film's: a 1080p frame is 8 MB
+                // and a 4K one 33, for a tile that needs a fraction of that.
+                val frameSize = nativeRetriever.frameSize()
+
                 return@use when (strategy) {
                     is ThumbnailStrategy.FirstFrame -> {
-                        nativeRetriever.getFrameAtTime(0) ?: ffmpegRetriever.getFrameAtTime(0)
+                        nativeRetriever.frameAt(0, frameSize) ?: ffmpegRetriever.getFrameAtTime(0)
                     }
 
                     is ThumbnailStrategy.FrameAtPercentage -> {
                         val timeUs = (videoDuration * strategy.percentage * 1000).toLong()
-                        nativeRetriever.getFrameAtTime(timeUs) ?: ffmpegRetriever.getFrameAtTime(timeUs)
+                        nativeRetriever.frameAt(timeUs, frameSize) ?: ffmpegRetriever.getFrameAtTime(timeUs)
                     }
 
                     is ThumbnailStrategy.Hybrid -> {
-                        val firstFrame = nativeRetriever.getFrameAtTime(0)
+                        val firstFrame = nativeRetriever.frameAt(0, frameSize)
                         if (firstFrame == null || isSolidColor(firstFrame)) {
+                            firstFrame?.recycle()
                             val timeUs = (videoDuration * strategy.percentage * 1000).toLong()
-                            nativeRetriever.getFrameAtTime(timeUs) ?: ffmpegRetriever.getFrameAtTime(timeUs)
+                            nativeRetriever.frameAt(timeUs, frameSize) ?: ffmpegRetriever.getFrameAtTime(timeUs)
                         } else {
                             firstFrame
                         }
@@ -151,6 +165,30 @@ class VideoThumbnailDecoder(
             ) < 1.0,
         )
     }
+
+    /**
+     * The size the frame is wanted at, from the film's own size as it is shown -- turned a quarter
+     * when the file says to -- or null when the file does not say, and the frame is taken whole.
+     */
+    private fun MediaMetadataRetriever.frameSize(): Pair<Int, Int>? {
+        val width = extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)?.toIntOrNull() ?: return null
+        val height = extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)?.toIntOrNull() ?: return null
+        val rotation = extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION)?.toIntOrNull() ?: 0
+        val (shownWidth, shownHeight) = if (rotation % 180 == 0) width to height else height to width
+        if (shownWidth <= 0 || shownHeight <= 0) return null
+        return computeDstSize(shownWidth, shownHeight).px(shownWidth, shownHeight)
+    }
+
+    /** A frame scaled by the decoder where it can be, which is Android 8.1 on; whole before that. */
+    private fun MediaMetadataRetriever.frameAt(timeUs: Long, size: Pair<Int, Int>?): Bitmap? =
+        if (size != null && SDK_INT >= 27) {
+            getScaledFrameAtTime(timeUs, MediaMetadataRetriever.OPTION_CLOSEST_SYNC, size.first, size.second)
+        } else {
+            getFrameAtTime(timeUs)
+        }
+
+    private fun Size.px(fallbackWidth: Int, fallbackHeight: Int): Pair<Int, Int> =
+        width.pxOrElse { fallbackWidth } to height.pxOrElse { fallbackHeight }
 
     private fun MediaMetadataRetriever.setDataSource(source: ImageSource) {
         val metadata = source.metadata

@@ -1,6 +1,7 @@
 package dev.vayou.core.ui.designsystem.components
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
@@ -33,8 +34,8 @@ import dev.vayou.core.ui.theme.VayouTheme
 /**
  * What is playing, reduced to a bar above the navigation.
  *
- * It slides rather than fades: the full player it reopens comes up from the bottom, and the bar is
- * where it goes when it is put away, so the two ends of the gesture agree.
+ * It slides rather than fades: it arrives from the foot of the screen, which is where the full player
+ * folds back into when it is put away, so the bar and the player agree on where it lives.
  *
  * The hairline of progress along the bottom is the whole reason it can be this short. Without it
  * the bar says what is playing and nothing about how far in, and a listener who wants that has to
@@ -51,10 +52,12 @@ fun VayouMiniPlayer(
     modifier: Modifier = Modifier,
     leading: @Composable () -> Unit,
     actions: @Composable RowScope.() -> Unit,
+    /** False for a copy drawn over the real bar, which has to be in place on its first frame. */
+    slidesIn: Boolean = true,
 ) {
     AnimatedVisibility(
         visible = visible,
-        enter = slideInVertically(initialOffsetY = { it }),
+        enter = if (slidesIn) slideInVertically(initialOffsetY = { it }) else EnterTransition.None,
         exit = slideOutVertically(targetOffsetY = { it }),
         modifier = modifier,
     ) {

@@ -11,7 +11,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.MediaItem
@@ -29,11 +32,20 @@ import kotlinx.coroutines.delay
  * What is playing, kept above the navigation bar while the library is on screen.
  *
  * It connects to the shared session only while its host screen is started, so it never wakes the
- * engine at launch, and it only appears for a session that is actually playing something.
+ * engine at launch, and it only appears for a session that is actually playing something. It is the
+ * collapsed end of [MusicPlayerSheet]: a tap opens the player, and the host lets a drag lift it.
  */
 @Composable
-fun MusicMiniController(modifier: Modifier = Modifier) {
-    val context = LocalContext.current
+fun MusicMiniController(
+    onExpand: () -> Unit,
+    modifier: Modifier = Modifier,
+    /** False while the player draws this picture travelling to its cover; the slot stays. */
+    showsArtwork: Boolean = true,
+    /** Where the picture stands on the screen, which is where the travelling cover starts. */
+    onArtworkPlaced: (Rect) -> Unit = {},
+    /** False for the copy the player draws over the real bar: it has to be in place at once. */
+    slidesIn: Boolean = true,
+) {
     var currentItem by remember { mutableStateOf<MediaItem?>(null) }
     var isPlaying by remember { mutableStateOf(false) }
     var playbackState by remember { mutableIntStateOf(Player.STATE_IDLE) }
@@ -79,17 +91,19 @@ fun MusicMiniController(modifier: Modifier = Modifier) {
         title = title,
         subtitle = artist,
         progress = progress,
-        onClick = {
-            item?.mediaId?.let { context.startActivity(MusicPlayerActivity.intentFor(context, it)) }
-        },
+        onClick = onExpand,
         modifier = modifier,
+        slidesIn = slidesIn,
         leading = {
             // The same stack the list rows use: the note is the floor, and the cover lays over it
             // when there is one and when it actually resolves.
             VayouArtwork(
                 model = metadata?.artworkUri ?: item?.mediaMetadata?.artworkUri,
                 iconTint = VayouTheme.colors.onSurfaceVariant,
-                modifier = Modifier.size(MiniArtworkSize),
+                modifier = Modifier
+                    .size(MiniArtworkSize)
+                    .onGloballyPositioned { onArtworkPlaced(it.boundsInRoot()) }
+                    .graphicsLayer { alpha = if (showsArtwork) 1f else 0f },
                 shape = VayouTheme.shapes.small,
             )
         },

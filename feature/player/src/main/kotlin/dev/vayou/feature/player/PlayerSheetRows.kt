@@ -7,6 +7,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import dev.vayou.core.ui.designsystem.VayouIcons
@@ -42,7 +43,14 @@ internal fun CheckedRow(
         maxLines = 2,
         leading = {
             if (isSelected) {
-                VayouSheetRowIcon(VayouIcons.Check, tint = VayouTheme.colors.onSurface)
+                // In the accent, which across the app says *this one is on* -- the switch, the
+                // shuffle, the timer. Only where it reads, though: amber on a light sheet is 1.8:1,
+                // under what a mark needs, so there the tick keeps the ink.
+                val isDarkSheet = VayouTheme.colors.surface.luminance() < DarkSheetLuminance
+                VayouSheetRowIcon(
+                    VayouIcons.Check,
+                    tint = if (isDarkSheet) VayouTheme.colors.accent else VayouTheme.colors.onSurface,
+                )
             } else {
                 Spacer(modifier = Modifier.size(VayouTheme.iconSize.md))
             }
@@ -87,3 +95,6 @@ internal fun Divider() {
 internal val IconGap = 16.dp
 
 private val DividerSpacing = 8.dp
+
+/** Below this the sheet is dark enough for the amber tick to read on it. */
+private const val DarkSheetLuminance = 0.5f

@@ -10,7 +10,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import dev.vayou.core.ui.theme.VayouTheme
@@ -23,10 +22,13 @@ fun VayouSlider(
     enabled: Boolean = true,
     valueRange: ClosedFloatingPointRange<Float> = 0f..1f,
     onValueChangeFinished: (() -> Unit)? = null,
-    activeColor: Color = VayouTheme.colors.accent,
-    inactiveColor: Color = VayouTheme.colors.surfaceVariant,
-    thumbColor: Color = VayouTheme.colors.accent,
 ) {
+    // The same parts as every other bar in the app -- the seek bar, the equalizer bands: the run so
+    // far in the accent, and a thumb in ink. An amber thumb on an amber run read as a different
+    // control from the dark one beside it.
+    val activeColor = VayouTheme.colors.accent
+    val inactiveColor = VayouTheme.colors.surfaceVariant
+    val thumbColor = VayouTheme.colors.onSurface
     val fraction = ((value - valueRange.start) / (valueRange.endInclusive - valueRange.start)).coerceIn(0f, 1f)
     val alpha = if (enabled) 1f else 0.38f
 

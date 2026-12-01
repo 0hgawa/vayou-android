@@ -218,6 +218,8 @@ private fun QueueRow(
 ) {
     VayouSegmentedListItem(
         modifier = modifier,
+        // The whole row lit, as the film queue does it: one rule for "this is the one" in both.
+        selected = isCurrent,
         contentPadding = MediaListLayoutDefaults.SheetItemPadding,
         rippleColor = VayouTheme.colors.surfaceContainerHigh,
         onClick = onClick,
@@ -229,13 +231,14 @@ private fun QueueRow(
                 modifier = Modifier.size(MediaListLayoutDefaults.DenseLeadingSize),
                 shape = VayouTheme.shapes.small,
             ) {
-                // The playing track is marked on its cover rather than by recolouring the row, so
-                // the queue keeps reading as a list of covers.
+                // And the cover says it is sounding, on a plate of the sheet's own ground: light
+                // under dark bars in the light theme, dark under light ones in the dark. A black
+                // plate held the theme's dark bars in the light theme, which was ink on ink.
                 if (isCurrent) {
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
-                            .background(VayouTheme.colors.scrim.copy(alpha = MarkerScrimAlpha)),
+                            .background(VayouTheme.colors.surface.copy(alpha = MarkerPlateAlpha)),
                         contentAlignment = Alignment.Center,
                     ) {
                         VayouPlayingIndicator(
@@ -282,8 +285,8 @@ private fun Int.nextRepeatMode(): Int = when (this) {
 }
 
 /** The same square a track row in the library uses, so the queue reads as that list reordered. */
-private const val MarkerScrimAlpha = 0.55f
+private const val MarkerPlateAlpha = 0.5f
 
-private val MarkerWidth = 18.dp
+private val MarkerWidth = 22.dp
 
-private val MarkerHeight = 16.dp
+private val MarkerHeight = 20.dp
